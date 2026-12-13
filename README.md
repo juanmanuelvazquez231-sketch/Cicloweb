@@ -89,7 +89,7 @@ window.SUPABASE_CONFIG = {
 };
 ```
 
-5. Listo: `index.html` ya llama a `window.loadGamesFromSupabase()` y refresca el catálogo automáticamente si hay claves.
+5. Listo: `js/app.js` ya llama a `window.loadGamesFromSupabase()` al iniciar y refresca el catálogo automáticamente si hay claves.
 
 Columnas de la tabla: `id`, `titulo`, `descripcion`, `categoria`, `ruta_html`, `estado`, `color`, `destacable`, `jugadores`, `orden`. Guía completa en `supabase/README.md`.
 

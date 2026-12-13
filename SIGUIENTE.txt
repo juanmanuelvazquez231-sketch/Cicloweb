@@ -54,8 +54,10 @@ HECHO EN ESTA ENTREGA
     supabase/001_schema.sql      (tabla + RLS + trigger + índice)
     supabase/002_seed_games.sql  (15 juegos, idempotente, jugadores/orden numéricos)
     supabase/README.md           (paso a paso)
-- index.html carga el catálogo remoto automáticamente si hay URL + anon key.
+- js/app.js carga el catálogo remoto automáticamente si hay URL + clave.
 - js/supabase-config.js mapea también el campo "jugadores".
+- Supabase conectado y verificado: la tabla games responde con los 15 juegos
+  (proyecto waaenswshdnorlltxcqb). El portal pinta 15 filas desde la API.
 - .gitignore ignora .taste-skill (capturas locales de diseño).
 - Repo git inicializado en rama main con el primer commit local:
     7e3d978 Sala de Juegos: arregla arranque de Nova Strike, Turbo Rush y Neon Dash...
@@ -63,8 +65,8 @@ HECHO EN ESTA ENTREGA
 PENDIENTE INMEDIATO
 -------------------
 [x] Repo Cicloweb publicado en main (primer push hecho).
-[ ] Pegar 001_schema.sql y 002_seed_games.sql en Supabase.
-[ ] Rellenar js/supabase-config.js con URL + anon key.
+[x] Pegar 001_schema.sql y 002_seed_games.sql en Supabase (15 filas verificadas).
+[x] Rellenar js/supabase-config.js con URL + publishable key.
 [ ] Desplegar en Vercel y comprobar el portal.
 
 SIGUIENTE MEJORA SUGERIDA

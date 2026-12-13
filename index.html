@@ -263,20 +263,6 @@
   <script src="js/games-config.js"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/app.js"></script>
-  <script>
-    /* Si Supabase está configurado, refresca el catálogo con datos remotos.
-       Si no hay claves o falla la red, se queda el catálogo local. */
-    (function () {
-      var cfg = window.SUPABASE_CONFIG || {};
-      var key = cfg.anonKey || cfg.publishableKey || "";
-      if (!cfg.url || !key || typeof window.loadGamesFromSupabase !== "function") return;
-      window.loadGamesFromSupabase().then(function (rows) {
-        if (rows && window.SalaDeJuegos && typeof window.SalaDeJuegos.refresh === "function") {
-          window.SalaDeJuegos.refresh();
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
 

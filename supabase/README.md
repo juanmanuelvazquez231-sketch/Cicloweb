@@ -39,8 +39,8 @@ window.SUPABASE_CONFIG = {
 
 ## 3. Activar la carga remota
 
-Ya está cableado en `index.html`: si `js/supabase-config.js` tiene `url` y
-`anonKey`, el portal llama a `window.loadGamesFromSupabase()` y refresca el
+Ya está cableado: si `js/supabase-config.js` tiene `url` y `anonKey`,
+`js/app.js` llama a `window.loadGamesFromSupabase()` al iniciar y refresca el
 catálogo. Si no hay claves o falla la red, sigue usando
 `js/games-config.js` sin romperse. No tienes que añadir nada más.
 

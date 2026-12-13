@@ -20,8 +20,8 @@
  * NUNCA pegues la "Secret key" ni la "service_role".
  */
 window.SUPABASE_CONFIG = {
-  url: "",          // ej: "https://xxxx.supabase.co"
-  anonKey: "",      // publishable key (sb_publishable_...) o anon public (eyJ...)
+  url: "https://waaenswshdnorlltxcqb.supabase.co",
+  anonKey: "sb_publishable_xikqmgzwLzVHs5Ng4tenWA_U24hVZUi",
   table: "games"    // nombre de la tabla
 };
 
@@ -29,7 +29,7 @@ window.SUPABASE_CONFIG = {
  * Carga opcional desde Supabase.
  * - No rompe nada si no está configurado.
  * - Si hay datos, sustituye window.JUEGOS antes de que la app los pinte.
- *   (index.html ya la llama automáticamente si hay url + clave.)
+ *   (js/app.js la llama automáticamente al iniciar si hay url + clave.)
  */
 window.loadGamesFromSupabase = async function loadGamesFromSupabase() {
   var cfg = window.SUPABASE_CONFIG || {};
