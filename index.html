@@ -268,7 +268,8 @@
        Si no hay claves o falla la red, se queda el catálogo local. */
     (function () {
       var cfg = window.SUPABASE_CONFIG || {};
-      if (!cfg.url || !cfg.anonKey || typeof window.loadGamesFromSupabase !== "function") return;
+      var key = cfg.anonKey || cfg.publishableKey || "";
+      if (!cfg.url || !key || typeof window.loadGamesFromSupabase !== "function") return;
       window.loadGamesFromSupabase().then(function (rows) {
         if (rows && window.SalaDeJuegos && typeof window.SalaDeJuegos.refresh === "function") {
           window.SalaDeJuegos.refresh();

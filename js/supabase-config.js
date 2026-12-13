@@ -12,10 +12,16 @@
  *    destacable, jugadores, orden
  *
  * Si dejas los valores vacíos, la web usa el catálogo local de js/games-config.js.
+ *
+ * ¿Qué clave pegar?
+ * - Proyectos nuevos: "Publishable key" (empieza por sb_publishable_).
+ * - Proyectos antiguos: "anon public" (empieza por eyJ...).
+ * Las dos son públicas y seguras en el navegador.
+ * NUNCA pegues la "Secret key" ni la "service_role".
  */
 window.SUPABASE_CONFIG = {
   url: "",          // ej: "https://xxxx.supabase.co"
-  anonKey: "",      // ej: "eyJhbGciOi..."
+  anonKey: "",      // publishable key (sb_publishable_...) o anon public (eyJ...)
   table: "games"    // nombre de la tabla
 };
 
@@ -23,20 +29,20 @@ window.SUPABASE_CONFIG = {
  * Carga opcional desde Supabase.
  * - No rompe nada si no está configurado.
  * - Si hay datos, sustituye window.JUEGOS antes de que la app los pinte.
- *   (Para activarlo, llama a window.loadGamesFromSupabase() antes de app.js
- *   o adapta el arranque. Por defecto la web funciona en modo local.)
+ *   (index.html ya la llama automáticamente si hay url + clave.)
  */
 window.loadGamesFromSupabase = async function loadGamesFromSupabase() {
   var cfg = window.SUPABASE_CONFIG || {};
-  if (!cfg.url || !cfg.anonKey) return null;
+  var apiKey = cfg.anonKey || cfg.publishableKey || "";
+  if (!cfg.url || !apiKey) return null;
   if (typeof fetch !== "function") return null;
 
   var endpoint = cfg.url.replace(/\/$/, "") + "/rest/v1/" + encodeURIComponent(cfg.table || "games") + "?select=*&order=orden.asc";
   try {
     var res = await fetch(endpoint, {
       headers: {
-        apikey: cfg.anonKey,
-        Authorization: "Bearer " + cfg.anonKey,
+        apikey: apiKey,
+        Authorization: "Bearer " + apiKey,
         Accept: "application/json"
       }
     });

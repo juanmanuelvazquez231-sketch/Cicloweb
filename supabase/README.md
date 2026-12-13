@@ -16,10 +16,13 @@ En Supabase: **SQL Editor → New query**.
 
 ## 2. Copiar credenciales
 
-En **Project Settings → API** copia:
+En **Project Settings → API Keys** copia:
 
-- `Project URL`
-- `anon public key`
+- `Project URL` (en Project Settings → API / Data API)
+- `Publishable key` (empieza por `sb_publishable_`) — en proyectos
+  antiguos aparece como **anon public** (empieza por `eyJ...`).
+
+Las dos sirven. **No** uses la `Secret key` ni la `service_role`.
 
 Rellena `js/supabase-config.js`:
 
