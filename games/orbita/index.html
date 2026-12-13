@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -113,19 +113,21 @@
     const W = 800, H = 800, CX = 400, CY = 420;
     const RINGS = [90, 150, 210, 270];
     const KEY = 'sala:orbita:best';
-    let best = Number(localStorage.getItem(KEY) || 0);
+    let best = 0;
+    try { best = Number(localStorage.getItem(KEY) || 0) || 0; } catch (e) {  }
     bestEl.textContent = best;
 
-    let state, player, obstacles, particles, score, running, last, spawnT;
+    let state, player, obstacles, particles, score, running, last, spawnT, paused;
 
     function reset() {
       state = 'ready';
-      player = { ring: 1, angle: -Math.PI/2, dir: 1, r: 14 };
+      player = { ring: 1, angle: -Math.PI/2, dir: 1, r: 14, inv: 0, travel: 0 };
       obstacles = [];
       particles = [];
       score = 0;
       spawnT = 0;
       running = false;
+      paused = false;
       scoreEl.textContent = '0';
       overlay.hidden = false;
       ovTitle.textContent = 'Órbita';
@@ -147,7 +149,7 @@
     function gameOver() {
       running = false;
       state = 'over';
-      if (score > best) { best = score; localStorage.setItem(KEY, String(best)); bestEl.textContent = best; }
+      if (score > best) { best = score; try { localStorage.setItem(KEY, String(best)); } catch (e) {  } bestEl.textContent = best; }
       ovTitle.textContent = 'Choque';
       ovText.textContent = 'Has conseguido ' + score + (score === 1 ? ' punto.' : ' puntos.') + ' Salta en el momento justo.';
       btn.textContent = 'Otra vez';
@@ -188,6 +190,7 @@
       if (player.ring === RINGS.length - 1) player.dir = -1;
       const r = RINGS[player.ring];
       burst(CX + Math.cos(player.angle)*r, CY + Math.sin(player.angle)*r, '#ffb27a', 8);
+      player.inv = 0.22;
       if(window.SFX) window.SFX.jump();
     }
 
@@ -195,6 +198,15 @@
       if (state !== 'play') return;
       const speed = (1.25 + Math.min(score, 40) * 0.018);
       player.angle += speed * dt * (player.ring % 2 === 0 ? 1 : -1);
+      if (player.inv > 0) player.inv -= dt;
+      player.travel += speed * dt;
+      if (player.travel >= Math.PI * 2) {
+        player.travel -= Math.PI * 2;
+        score += 2;
+        scoreEl.textContent = score;
+        burst(CX + Math.cos(player.angle)*RINGS[player.ring], CY + Math.sin(player.angle)*RINGS[player.ring], '#ffd166', 6);
+        if(window.SFX) window.SFX.point();
+      }
 
       spawnT -= dt;
       if (spawnT <= 0) {
@@ -215,6 +227,7 @@
         const dx = px - ox, dy = py - oy;
         const dist = Math.sqrt(dx*dx + dy*dy);
         if (dist < player.r + o.size * 0.7) {
+          if (player.inv > 0) continue;
           burst(px, py, '#ff4d8d', 24);
           burst(ox, oy, '#ffffff', 10);
           if(window.SFX) window.SFX.hit();
@@ -234,8 +247,8 @@
           }
         }
         let behind = Math.atan2(Math.sin(player.angle - o.angle), Math.cos(player.angle - o.angle));
-        const dir = (player.ring % 2 === 0 ? 1 : -1);
-        if (behind * dir > 2.4) obstacles.splice(i, 1);
+        const oDir = (o.ring % 2 === 0 ? 1 : -1);
+        if (behind * oDir > 2.4) obstacles.splice(i, 1);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -290,6 +303,7 @@
       const px = CX + Math.cos(player.angle) * pr;
       const py = CY + Math.sin(player.angle) * pr;
       ctx.save();
+      if (player.inv > 0 && Math.floor(ts / 70) % 2 === 0) ctx.globalAlpha = 0.35;
       ctx.beginPath();
       ctx.arc(px, py, player.r + 5, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(53,224,200,0.18)';
@@ -344,6 +358,7 @@
     reset();
   })();
   </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>
 

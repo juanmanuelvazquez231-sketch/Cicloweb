@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -118,24 +118,25 @@
   const W = 960, H = 540;
   const GROUND = 430;
   const KEY = 'sala:moto:best';
-  let best = Number(localStorage.getItem(KEY) || 0);
+  let best = 0;
+  try { best = Number(localStorage.getItem(KEY) || 0) || 0; } catch (e) {  }
   bestEl.textContent = best;
 
-  let player, obstacles, pickups, particles, clouds, buildings, roadLines, score, speed, running, last, spawnT, pickupT, dead;
+  let player, obstacles, pickups, particles, clouds, buildings, roadLines, score, speed, running, last, spawnT, pickupT, dead, pickupCombo, lastPickupAt;
   const keys = {jump:false, duck:false};
 
   function rand(a,b){return Math.random()*(b-a)+a;}
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
   function reset(){
-    player = {x:140, y:GROUND, w:96, h:62, vy:0, onGround:true, duck:false, legPhase:0};
+    player = {x:140, y:GROUND, w:96, h:62, vy:0, onGround:true, duck:false, legPhase:0, inv:0};
     obstacles = [];
     pickups = [];
     particles = [];
     clouds = Array.from({length:5}, ()=>({x:rand(0,W), y:rand(50,170), w:rand(80,180), s:rand(10,22)}));
     buildings = Array.from({length:8}, (_,i)=>({x:i*150 + rand(0,40), w:rand(60,120), h:rand(80,220), c: Math.random()>0.5?'#1a1733':'#15122a'}));
     roadLines = Array.from({length:10}, (_,i)=>({x:i*120}));
-    score = 0; speed = 320; running=false; dead=false; spawnT=1.2; pickupT=2.5;
+    score = 0; speed = 320; running=false; dead=false; spawnT=1.2; pickupT=2.5; pickupCombo=0; lastPickupAt=0;
     scoreEl.textContent='0'; speedEl.textContent='1';
     overlay.hidden=false;
     ovTitle.textContent='Moto Turbo';
@@ -156,7 +157,7 @@
   function jump(){
     if (!running) { start(); return; }
     if (player.onGround && !player.duck){
-      player.vy = -760;
+      player.vy = -820;
       player.onGround = false;
       burst(player.x+20, player.y, '#ffd166', 8, 2.5);
       if(window.SFX) window.SFX.jump();
@@ -179,7 +180,7 @@
   }
 
   function spawnPickup(){
-    pickups.push({x:W+60, y:GROUND-rand(70,160), r:16, t:rand(0,Math.PI*2)});
+    pickups.push({x:W+60, y:GROUND-rand(70,160), r:16, t:rand(0,Math.PI*2), gold: Math.random() < 0.24});
   }
 
   function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
@@ -189,7 +190,7 @@
   function endGame(){
     running=false; dead=true;
     const s = Math.floor(score);
-    if (s > best){ best = s; localStorage.setItem(KEY, String(best)); bestEl.textContent = best; }
+    if (s > best){ best = s; try { localStorage.setItem(KEY, String(best)); } catch (e) {  } bestEl.textContent = best; }
     ovTitle.textContent='Caída';
     ovText.textContent = 'Has recorrido ' + s + ' metros. Récord: ' + best + ' m.';
     btn.textContent='Otra vez';
@@ -209,10 +210,11 @@
 
     player.duck = !!keys.duck && player.onGround;
     if (keys.jump) jump();
-    player.vy += 1900 * dt;
+    player.vy += 1750 * dt;
     player.y += player.vy * dt;
     if (player.y >= GROUND){ player.y = GROUND; player.vy = 0; player.onGround = true; }
     else player.onGround = false;
+    if (player.inv > 0) player.inv -= dt;
     player.legPhase += dt * (speed/60);
 
     spawnT -= dt;
@@ -229,7 +231,7 @@
       const ox = o.x, oy = o.y, ow=o.w, oh=o.h;
 
       const px = player.x-30, pw = 72, ptop = pyTop, phh = ph;
-      if (px < ox+ow && px+pw > ox && ptop < oy && ptop+phh > oy-oh){
+      if (player.inv <= 0 && px < ox+ow && px+pw > ox && ptop < oy && ptop+phh > oy-oh){
         burst(player.x, player.y-20, '#ff4d8d', 20, 4);
         burst(player.x, player.y-20, '#ffd166', 10, 3);
         if(window.SFX) window.SFX.hit();
@@ -248,8 +250,13 @@
       const dy = (player.y - ph/2) - (p.y + bob);
       if (Math.sqrt(dx*dx+dy*dy) < 42){
         pickups.splice(i,1);
-        score += 25;
-        burst(p.x, p.y+bob, '#35e0c8', 14, 3.5);
+        const now = performance.now();
+        pickupCombo = (now - lastPickupAt < 4000) ? Math.min(pickupCombo + 1, 5) : 1;
+        lastPickupAt = now;
+        const base = p.gold ? 60 : 30;
+        score += base * pickupCombo;
+        player.inv = Math.max(player.inv, p.gold ? 1.6 : 0.9);
+        burst(p.x, p.y+bob, p.gold ? '#ffd166' : '#35e0c8', p.gold ? 22 : 14, 3.5);
         if(window.SFX) window.SFX.pickup();
       }
     }
@@ -304,16 +311,18 @@
 
     pickups.forEach(p => {
       const bob = Math.sin(p.t)*6;
+      const col = p.gold ? '#ffd166' : '#35e0c8';
       ctx.save();
-      ctx.shadowColor = '#35e0c8';
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = '#35e0c8';
-      ctx.beginPath(); ctx.arc(p.x, p.y+bob, p.r, 0, Math.PI*2); ctx.fill();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = p.gold ? 26 : 16;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y+bob, p.gold ? p.r + 3 : p.r, 0, Math.PI*2); ctx.fill();
       ctx.restore();
       ctx.fillStyle = '#0a0914';
       ctx.font = '700 18px Chakra Petch, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('+', p.x, p.y+bob+1);
+      ctx.fillText(p.gold ? '★' : '+', p.x, p.y+bob+1);
+      ctx.textAlign = 'left';
     });
 
     obstacles.forEach(o => {
@@ -348,6 +357,9 @@
     const bodyY = player.y - bodyH;
     const wheelY = player.y - 14;
     const bob = player.onGround ? Math.sin(player.legPhase*2)*2 : 0;
+
+    ctx.save();
+    if (player.inv > 0 && Math.floor(performance.now()/80) % 2 === 0) ctx.globalAlpha = 0.4;
 
     ctx.fillStyle = 'rgba(53,224,200,0.15)';
     ctx.fillRect(player.x-70, player.y-18, 28, 6);
@@ -393,6 +405,13 @@
       ctx.lineTo(wx - Math.cos(spin)*9, wheelY+bob - Math.sin(spin)*9);
       ctx.stroke();
     });
+    ctx.restore();
+
+    if (player.inv > 0) {
+      ctx.strokeStyle = 'rgba(255,209,102,' + (0.35 + Math.sin(performance.now()/90) * 0.2) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(player.x, player.y - 30, 52, 0, Math.PI*2); ctx.stroke();
+    }
 
     particles.forEach(p => {
       ctx.globalAlpha = Math.max(0,p.life);
@@ -452,6 +471,7 @@
   reset();
 })();
 </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>
 

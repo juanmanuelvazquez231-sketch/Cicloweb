@@ -72,6 +72,9 @@
     .t.pop { animation:pop .2s ease-out; }
     @keyframes aparece { from { scale:.3; opacity:0; } }
     @keyframes pop { 50% { scale:1.18; } }
+    .flotante { position:absolute; z-index:3; font:700 clamp(.9rem,3.5vw,1.4rem) var(--font-display); color:var(--teal); pointer-events:none; animation:sube .7s ease-out forwards; text-shadow:0 2px 8px rgba(0,0,0,.6); transform:translate(-50%,-50%); }
+    @keyframes sube { from { opacity:1; transform:translate(-50%,-50%) scale(1); } to { opacity:0; transform:translate(-50%,-160%) scale(1.25); } }
+    .row .acciones { display:flex; gap:.5rem; }
 
   </style>
 </head>
@@ -87,7 +90,7 @@
       <div class="stat" id="stPuntos"><span>Puntos</span><strong id="puntos">0</strong></div>
       <div class="stat"><span>Récord</span><strong id="record">0</strong></div>
     </div>
-    <div class="row"><p>Une fichas iguales hasta llegar a 2048.</p><button class="ghost" id="btnNueva" type="button">Nueva partida</button></div>
+    <div class="row"><p>Une fichas iguales hasta llegar a 2048.</p><div class="acciones"><button class="ghost" id="btnUndo" type="button">Deshacer</button><button class="ghost" id="btnNueva" type="button">Nueva partida</button></div></div>
     <div class="cabinet"><div class="stage">
       <div class="board" id="tablero">
         <div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -98,7 +101,7 @@
         <button class="btn" id="btnOv" type="button"></button>
       </div>
     </div></div>
-    <p class="hint">Flechas o WASD para mover. En móvil, desliza sobre el tablero. F para pantalla completa.</p>
+    <p class="hint">Flechas o WASD para mover. Z deshace un movimiento. En móvil, desliza sobre el tablero. F para pantalla completa.</p>
   </main>
   <script src="../../js/sfx.js"></script>
   <script>
@@ -115,14 +118,14 @@
   if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
   document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
 
-  var N = 4, grid, tiles, uid, puntos, record = 0, bloqueado, fin, ganado, continuar, modo;
+  var N = 4, grid, tiles, uid, puntos, record = 0, bloqueado, fin, ganado, continuar, modo, gen = 0, historial = null;
   var PALETA = ["#3a3470","#4a3f94","#5a4ab8","#7c5cff","#9b5cf0","#c157d8","#e0529f","#ff4f8b","#ff7a59","#ffb020","#ffd23d"];
   var $ = function (i) { return document.getElementById(i); };
   var capa = $("fichas"), elPuntos = $("puntos"), stPuntos = $("stPuntos"), elRecord = $("record");
   var overlay = $("overlay"), ovTitulo = $("ovTitulo"), ovTexto = $("ovTexto"), btnOv = $("btnOv");
-  var CLAVE = "2048:record";
+  var CLAVE = "sala:2048:record";
 
-  try { record = parseInt(localStorage.getItem(CLAVE), 10) || 0; } catch (e) {}
+  try { record = parseInt(localStorage.getItem(CLAVE), 10) || parseInt(localStorage.getItem("2048:record"), 10) || 0; } catch (e) {}
   elRecord.textContent = record;
 
   function dentro(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
@@ -156,8 +159,45 @@
     if (puntos > record) { record = puntos; elRecord.textContent = record; try { localStorage.setItem(CLAVE, String(record)); } catch (e) {} }
   }
 
+  function flotante(n, r, c) {
+    var tab = $("tablero"), rect = tab.getBoundingClientRect();
+    if (!rect.width) return;
+    var hueco = parseFloat(getComputedStyle(tab).getPropertyValue("--gap")) || 10;
+    var lado = (rect.width - hueco * 5) / 4;
+    var el = document.createElement("span");
+    el.className = "flotante";
+    el.textContent = "+" + n;
+    el.style.left = (tab.offsetLeft + hueco + c * (lado + hueco) + lado / 2) + "px";
+    el.style.top = (tab.offsetTop + hueco + r * (lado + hueco) + lado / 2) + "px";
+    tab.parentNode.appendChild(el);
+    setTimeout(function () { el.remove(); }, 720);
+  }
+
+  function instantanea() {
+    var vals = [];
+    for (var r = 0; r < N; r++) { vals.push([]); for (var c = 0; c < N; c++) vals[r].push(grid[r][c] ? grid[r][c].v : 0); }
+    return { vals: vals, puntos: puntos };
+  }
+
+  function restaurar(snap) {
+    if (!snap) return;
+    capa.textContent = ""; tiles = []; uid = 0; gen++;
+    grid = []; for (var r = 0; r < N; r++) grid.push([null, null, null, null]);
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (snap.vals[y][x]) crear(y, x, snap.vals[y][x]);
+    puntos = snap.puntos; elPuntos.textContent = puntos;
+    bloqueado = false; fin = false; ganado = false; overlay.hidden = true;
+    if (window.SFX) window.SFX.select();
+  }
+
+  function deshacer() {
+    if (!historial || !overlay.hidden) return;
+    var snap = historial; historial = null;
+    restaurar(snap);
+  }
+
   function nueva() {
-    capa.textContent = ""; tiles = []; uid = 0; puntos = 0;
+    gen++;
+    capa.textContent = ""; tiles = []; uid = 0; puntos = 0; historial = null;
     grid = []; for (var r = 0; r < N; r++) grid.push([null, null, null, null]);
     bloqueado = false; fin = false; ganado = false; continuar = false;
     elPuntos.textContent = 0; overlay.hidden = true;
@@ -166,9 +206,11 @@
 
   function mover(dr, dc) {
     if (bloqueado || fin) return;
+    var antes = instantanea();
     var rs = [0, 1, 2, 3], cs = [0, 1, 2, 3];
+    var g = gen;
     if (dr > 0) rs.reverse(); if (dc > 0) cs.reverse();
-    var movido = false, ganancia = 0, absorbidas = [];
+    var movido = false, ganancia = 0, absorbidas = [], destino = null;
     tiles.forEach(function (t) { t.fus = false; });
     rs.forEach(function (r) { cs.forEach(function (c) {
       var t = grid[r][c]; if (!t) return;
@@ -178,20 +220,25 @@
       grid[r][c] = null;
       if (o && o.v === t.v && !o.fus) {
         o.fus = true; t.r = o.r; t.c = o.c; t.en = o; absorbidas.push(t); ganancia += t.v * 2; movido = true;
+        destino = { r: o.r, c: o.c };
       } else {
         grid[nr][nc] = t; if (nr !== r || nc !== c) movido = true; t.r = nr; t.c = nc;
       }
     }); });
     if (!movido) return;
+    historial = antes;
     tiles.forEach(colocar);
     bloqueado = true;
     setTimeout(function () {
+      if (g !== gen) return;
       absorbidas.forEach(function (a) {
         a.el.remove(); tiles.splice(tiles.indexOf(a), 1);
         a.en.v *= 2; pintar(a.en);
         a.en.el.classList.remove("pop"); void a.en.el.offsetWidth; a.en.el.classList.add("pop");
       });
-      sumar(ganancia); aparecer(); bloqueado = false; revisar();
+      sumar(ganancia);
+      if (destino) flotante(ganancia, destino.r, destino.c);
+      aparecer(); bloqueado = false; revisar();
     }, 125);
   }
 
@@ -216,11 +263,19 @@
 
   btnOv.addEventListener("click", function () { if (modo === "ganado") { continuar = true; overlay.hidden = true; } else nueva(); });
   $("btnNueva").addEventListener("click", nueva);
+  $("btnUndo").addEventListener("click", deshacer);
 
   var TECLAS = { ArrowUp:[-1,0], w:[-1,0], W:[-1,0], ArrowDown:[1,0], s:[1,0], S:[1,0], ArrowLeft:[0,-1], a:[0,-1], A:[0,-1], ArrowRight:[0,1], d:[0,1], D:[0,1] };
   document.addEventListener("keydown", function (e) {
-    var d = TECLAS[e.key]; if (!d || !overlay.hidden) return;
-    e.preventDefault(); mover(d[0], d[1]);
+    var d = TECLAS[e.key];
+    if (d) e.preventDefault();
+    if (!overlay.hidden) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); btnOv.click(); }
+      return;
+    }
+    if ((e.key === "z" || e.key === "Z") && !e.repeat) { e.preventDefault(); deshacer(); return; }
+    if (!d) return;
+    mover(d[0], d[1]);
   });
   var ini = null, tab = $("tablero");
   tab.addEventListener("pointerdown", function (e) { ini = { x: e.clientX, y: e.clientY }; });
@@ -233,5 +288,6 @@
   nueva();
 })();
   </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>

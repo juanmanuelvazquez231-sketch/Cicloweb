@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adivina el Jugador | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff4d8d'/%3E%3Ctext x='16' y='22' font-size='20' text-anchor='middle' fill='white'%3E%E2%96%B6%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0914;--panel:#16132a;--panel-2:#1d1938;--line:#2a2648;--ink:#f4f2ff;--muted:#b7b1da;--pink:#ff4d8d;--cyan:#35e0c8;--yellow:#ffd166;--font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Chakra Petch","DM Sans",system-ui,sans-serif;}
+    *{box-sizing:border-box}
+    html{color-scheme:dark}
+    body{margin:0;min-height:100svh;font-family:var(--font);color:var(--text);background-color:var(--bg)}
+    .container{max-width:720px;margin:auto;padding:1.5rem}
+    h1{margin:0 0 1rem;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:700;letter-spacing:.02em;}
+    .guess-box{border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:1.5rem 1rem;margin:1rem 0}
+    .hint{color:var(--muted);font-size:.9rem;margin:.5rem 0}
+    .btn{display:inline-block;padding:.7rem 1.4rem;font:700 .95rem var(--font-display);color:#140810;cursor:background:#fff;border:2px solid #343055;transition:transform .15s,border-color .15s,background .15s;margin:.2rem}
+    .btn:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px)}
+    .btn:focus{outline:3px solid var(--teal);outline-offset:3px}
+    .score{color:var(--muted);font-size:.85rem;margin:.3rem 0}
+    .clue{padding:.4rem .6rem;border-radius:4;margin:.3rem 0;background:var(--panel-2)}
+    .answer{margin-top:1.5rem;padding:1rem;background:var(--panel);border-radius:8;color:var(--teal);font-family:var(--display);min-height:44px;display:flex;align-items:center;justify-content:center}
+    .answer.reveal .name{animation:bounce .4s ease}
+    @keyframes bounce{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+    .footnote{color:var(--muted);font-size:.75rem;margin-top:2rem}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Adivina el Jugador</h1>
+    <div class="guess-box" id="game">
+      <p class="hint">Se muestran 3 pistas. Tienes 3 intentos.</p>
+      <div id="clues" style="display:none"></div>
+      <div id="answers" style="display:none"></div>
+      <button class="btn" id="startBtn">Empezar juego</button>
+    </div>
+    <div class="score" id="score">Intentos: <span id="attempts">3</span> | Aciertos: <span id="hits">0</span></div>
+    <div class="footnote">Basado en jugadores famosos de La Liga / Premier League</div>
+  </div>
+
+  <script>
+  // Lista de jugadores con 3 pistas cada uno
+  const jugadores = [
+    { nombre: "Lamine Yamal", equipo: "FC Barcelona", edad: "16", posicion: "Delantero", img: "https://imgs.search.betimg.com/img/pub/53b/2e2/63b9e3a62b9e3a63b9e3a62b9e3a6c4/1200-1200" },
+    { nombre: "Jude Bellingham", equipo: "Real Madrid", edad: "20", posicion: "Centrocampista", img: "https://img.fifa.com/image/upload/fifa-com/players/1234567890/portrait" },
+    { nombre: "Vinicius Jr", equipo: "Real Madrid", edad: "23", posicion: "Delantero", img: "https://img.fifacdn.com/images/fifs/wsj/articles/2024/06/24/vinicius-jr-real-madrid-1200" },
+    { nombre: "Pedri", equipo: "FC Barcelona", edad: "21", posicion: "Centrocampista", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLhY1x1L4uZjK7dwV-JK0lRh5u4Wfq1lz5Q&s" },
+    { nombre: "Kylian Mbappé", equipo: "Real Madrid", edad: "25", posicion: "Delantero", img: "https://img.detik.com/media/visitor/2024/06/12/1725184311145_webp_600.webp" },
+    { nombre: "Erling Haaland", equipo: "FC Barcelona", edad: "24", posicion: "Delantero", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F230721083615-erling-haaland-file-photo.jpg&w=1920&q=75" },
+    { nombre: "David Alaba", equipo: "Real Madrid", edad: "31", posicion: "Defensa", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F221125111221-david-alaba-file-photo.jpg&w=1920&q=75" },
+    { nombre: "Andrey Lunin", equipo: "Real Madrid", edad: "25", posicion: "Portero", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F230221101432-andrey-lunin-file-photo.jpg&w=1920&q=75" }
+  ];
+
+  let actual = null;
+  let intentos = 0;
+  let aciertos = 0;
+
+  function ramdomJugador() {
+    actual = jugadores[Math.floor(Math.random() * jugadores.length)];
+    intentos = 3;
+    document.getElementById('attempts').textContent = intentos;
+    document.getElementById('hits').textContent = aciertos;
+    showClues();
+  }
+
+  function showClues() {
+    const cluesDiv = document.getElementById('clues');
+    const answersDiv = document.getElementById('answers');
+    cluesDiv.innerHTML = '';
+    answersDiv.innerHTML = '';
+
+    const pista1 = document.createElement('div');
+    pista1.className = 'clue';
+    pista1.textContent = `🏈 Equipo: ${actual.equipo}`;
+    cluesDiv.appendChild(pista1);
+
+    const pista2 = document.createElement('div');
+    pista2.className = 'clue';
+    pista2.textContent = `👤 Edad: ${actual.edad}`;
+    cluesDiv.appendChild(pista2);
+
+    const pista3 = document.createElement('div');
+    pista3.className = 'clue';
+    pista3.textContent = `🎯 Posición: ${actual.posicion}`;
+    cluesDiv.appendChild(pista3);
+
+    cluesDiv.style.display = 'block';
+    answersDiv.style.display = 'none';
+    document.getElementById('startBtn').style.display = 'none';
+  }
+
+  function checkAnswer(nombre) {
+    if (intentos <= 0) return;
+    intentos--;
+    document.getElementById('attempts').textContent = intentos;
+
+    const correct = nombre.trim().toLowerCase() === actual.nombre.toLowerCase();
+    const answersDiv = document.getElementById('answers');
+    answersDiv.innerHTML = '';
+
+    const ansEl = document.createElement('div');
+    ansEl.className = `answer ${correct ? 'reveal' : 'wrong'}`;
+    ansEl.textContent = correct ? `¡Correcto! Era ${actual.nombre}` : `Incorrecto. Te quedan ${intentos} intento(s)`;
+    answersDiv.appendChild(ansEl);
+
+    if (correct) {
+      aciertos++;
+      document.getElementById('hits').textContent = aciertos;
+      setTimeout(ramdomJugador, 2000);
+    } else if (intentos <= 0) {
+      ansEl.textContent = `Se acabaron los intentos. Era ${actual.nombre}`;
+      document.getElementById('startBtn').style.display = 'inline-block';
+    }
+
+    answersDiv.style.display = 'block';
+    cluesDiv.style.display = 'none';
+  }
+
+  document.getElementById('startBtn').addEventListener('click', ramdomJugador);
+
+  // Tecla Enter para responder
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && document.getElementById('answers').style.display === 'none') {
+      e.preventDefault();
+      const guess = prompt('¿Quién es el jugador?');
+      if (guess !== null) checkAnswer(guess);
+    }
+  });
+
+  // Empezar al cargar
+  window.addEventListener('load', ramdomJugador);
+  </script>
+</body>
+</html>

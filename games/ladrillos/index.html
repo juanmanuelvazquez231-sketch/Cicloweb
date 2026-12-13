@@ -108,15 +108,15 @@
   var $ = function (i) { return document.getElementById(i); };
   var elPuntos = $("puntos"), stPuntos = $("stPuntos"), elVidas = $("vidas"), elRecord = $("record");
   var overlay = $("overlay"), ovTitulo = $("ovTitulo"), ovTexto = $("ovTexto"), btnOv = $("btnOv");
-  var CLAVE = "ladrillos:record";
+  var CLAVE = "sala:ladrillos:record";
 
-  var pala = { w: 64, h: 10, x: W / 2, y: H - 30 };
-  var bola = { x: 0, y: 0, vx: 0, vy: 0, r: 5, pegada: true, estela: [] };
-  var ladrillos = [], particulas = [], puntos = 0, vidas = 3, nivel = 1, record = 0, estado = "inicio", teclas = {}, ultimo = 0;
-  try { record = parseInt(localStorage.getItem(CLAVE), 10) || 0; } catch (e) {}
+  var pala = { w: 64, h: 10, x: W / 2, y: H - 30, boost: 0 };
+  var bola = { x: 0, y: 0, vx: 0, vy: 0, r: 5, pegada: true, estela: [], slow: 0 };
+  var ladrillos = [], particulas = [], mejoras = [], puntos = 0, vidas = 3, nivel = 1, record = 0, estado = "inicio", teclas = {}, ultimo = 0, racha = 0;
+  try { record = parseInt(localStorage.getItem(CLAVE), 10) || parseInt(localStorage.getItem("ladrillos:record"), 10) || 0; } catch (e) {}
   elRecord.textContent = record;
 
-  function velBase() { return Math.min(230 + nivel * 25, 400); }
+  function velBase() { return Math.min(230 + nivel * 25, 360); }
   function crearNivel() {
     ladrillos = [];
     var filas = Math.min(4 + nivel, 8), duros = Math.min(nivel - 1, 3);
@@ -143,13 +143,29 @@
 
   function golpear(b, i) {
     b.hp--; b.flash = 1;
+    racha++;
+    var mult = 1 + Math.min(racha, 12) * 0.1;
     if (b.hp <= 0) {
-      ladrillos.splice(i, 1); sumar(10 * nivel);
+      ladrillos.splice(i, 1); sumar(Math.round(10 * nivel * mult));
       chispas(b.x + BW / 2, b.y + BH / 2, b.hue, 14);
+      if (Math.random() < 0.16) soltar(b);
       if (!ladrillos.length) nivelCompleto();
-    } else { sumar(5); }
-    var v = Math.hypot(bola.vx, bola.vy), nv = Math.min(v * 1.008, 460);
+    } else { sumar(Math.round(5 * mult)); }
+    var v = Math.hypot(bola.vx, bola.vy), nv = Math.min(v * 1.004, 340);
     bola.vx *= nv / v; bola.vy *= nv / v;
+  }
+
+  function soltar(b) {
+    var r = Math.random();
+    var tipo = r < 0.45 ? "ancha" : r < 0.8 ? "lenta" : "vida";
+    mejoras.push({ x: b.x + BW / 2, y: b.y + BH / 2, vy: 78, tipo: tipo, t: 0 });
+  }
+
+  function aplicar(m) {
+    if (m.tipo === "ancha") { pala.w = 104; pala.boost = 8; }
+    else if (m.tipo === "lenta") { bola.slow = 6; }
+    else { vidas = Math.min(5, vidas + 1); pintarVidas(); }
+    if (window.SFX) window.SFX.pickup();
   }
 
   function paso(dt) {
@@ -163,6 +179,7 @@
         bola.x >= pala.x - pala.w / 2 - bola.r && bola.x <= pala.x + pala.w / 2 + bola.r) {
       var rel = Math.max(-1, Math.min(1, (bola.x - pala.x) / (pala.w / 2))), a = rel * 1.05, v = Math.hypot(bola.vx, bola.vy);
       bola.vx = v * Math.sin(a); bola.vy = -v * Math.cos(a); bola.y = pala.y - pala.h / 2 - bola.r;
+      racha = 0;
     }
     for (var i = 0; i < ladrillos.length; i++) {
       var b = ladrillos[i];
@@ -182,9 +199,20 @@
     var m = (teclas.ArrowRight || teclas.d || teclas.D ? 1 : 0) - (teclas.ArrowLeft || teclas.a || teclas.A ? 1 : 0);
     if (m) pala.x += m * 420 * dt;
     pala.x = Math.max(pala.w / 2, Math.min(W - pala.w / 2, pala.x));
+    if (pala.boost > 0) { pala.boost -= dt; if (pala.boost <= 0) pala.w = 64; }
+    if (bola.slow > 0) bola.slow -= dt;
+    for (var j = mejoras.length - 1; j >= 0; j--) {
+      var me = mejoras[j];
+      me.y += me.vy * dt;
+      if (me.y > pala.y - 12 && me.y < pala.y + 14 && Math.abs(me.x - pala.x) < pala.w / 2 + 12) {
+        aplicar(me); mejoras.splice(j, 1); continue;
+      }
+      if (me.y > H + 14) mejoras.splice(j, 1);
+    }
     if (bola.pegada) { bola.x = pala.x; bola.y = pala.y - pala.h / 2 - bola.r - 1; return; }
-    var v = Math.hypot(bola.vx, bola.vy), n = Math.max(1, Math.ceil(v * dt / 4));
-    for (var i = 0; i < n && estado === "jugando" && !bola.pegada; i++) paso(dt / n);
+    var esc = bola.slow > 0 ? 0.72 : 1;
+    var v = Math.hypot(bola.vx, bola.vy), n = Math.max(1, Math.ceil(v * dt * esc / 4));
+    for (var i = 0; i < n && estado === "jugando" && !bola.pegada; i++) paso(dt * esc / n);
     bola.estela.unshift({ x: bola.x, y: bola.y }); if (bola.estela.length > 10) bola.estela.pop();
   }
 
@@ -214,6 +242,17 @@
       ctx.beginPath(); ctx.arc(e.x, e.y, bola.r * (1 - i / 14), 0, 6.283); ctx.fill();
     }
 
+    mejoras.forEach(function (m) {
+      var col = m.tipo === "ancha" ? "#36d6c3" : m.tipo === "lenta" ? "#b89cff" : "#ffd166";
+      var lbl = m.tipo === "ancha" ? "A" : m.tipo === "lenta" ? "L" : "+";
+      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 14;
+      ctx.fillStyle = col; rr(m.x - 11, m.y - 11, 22, 22, 5); ctx.fill();
+      ctx.fillStyle = "#0d0b1d"; ctx.font = "700 14px 'Chakra Petch', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(lbl, m.x, m.y + 1);
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+      ctx.restore();
+    });
+
     ctx.save(); ctx.shadowColor = "#36d6c3"; ctx.shadowBlur = 16;
     var pg = ctx.createLinearGradient(0, pala.y - 5, 0, pala.y + 5);
     pg.addColorStop(0, "#7ff5e6"); pg.addColorStop(1, "#2aa0c8");
@@ -231,10 +270,12 @@
 
     ctx.font = "700 12px 'DM Sans', sans-serif"; ctx.fillStyle = "rgba(162,156,201,.9)"; ctx.textAlign = "left";
     ctx.fillText("Nivel " + nivel, PAD, 30);
+    if (racha > 1) { ctx.textAlign = "right"; ctx.fillStyle = "#ffd166"; ctx.fillText("Racha x" + racha, W - PAD, 30); }
     if (estado === "jugando" && bola.pegada) {
       ctx.textAlign = "center"; ctx.fillStyle = "rgba(242,240,255," + (0.55 + Math.sin(ts / 300) * 0.35) + ")";
       ctx.fillText("Clic o espacio para lanzar", W / 2, H - 70);
     }
+    ctx.textAlign = "left";
   }
 
   function bucle(ts) {
@@ -245,11 +286,12 @@
   }
 
   function mostrar(titulo, texto, boton) { ovTitulo.textContent = titulo; ovTexto.textContent = texto; btnOv.textContent = boton; overlay.hidden = false; btnOv.focus(); }
-  function empezar() { puntos = 0; vidas = 3; nivel = 1; elPuntos.textContent = 0; pintarVidas(); crearNivel(); particulas = []; pegar(); estado = "jugando"; overlay.hidden = true; }
+  function empezar() { puntos = 0; vidas = 3; nivel = 1; racha = 0; mejoras = []; pala.w = 64; pala.boost = 0; pala.x = W / 2; bola.slow = 0; elPuntos.textContent = 0; pintarVidas(); crearNivel(); particulas = []; pegar(); estado = "jugando"; overlay.hidden = true; }
   function perder() {
-    vidas--; pintarVidas(); chispas(bola.x, H - 6, 340, 16);
+    vidas--; pintarVidas(); racha = 0; chispas(bola.x, H - 6, 340, 16);
     if (vidas <= 0) {
       estado = "fin";
+      mejoras = [];
       if (puntos > record) { record = puntos; elRecord.textContent = record; try { localStorage.setItem(CLAVE, String(record)); } catch (e) {} }
       mostrar("Fin de la partida", "Has conseguido " + puntos + " puntos y llegado al nivel " + nivel + ".", "Jugar otra vez");
     } else pegar();
@@ -282,5 +324,6 @@
   requestAnimationFrame(bucle);
 })();
   </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>

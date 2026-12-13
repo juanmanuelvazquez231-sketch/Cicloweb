@@ -131,18 +131,18 @@
     var btnInicio = document.getElementById("btnInicio");
 
     var DIRS = { up: {x:0,y:-1}, down: {x:0,y:1}, left: {x:-1,y:0}, right: {x:1,y:0} };
-    var CLAVE_RECORD = "juego-ejemplo:snake:record";
+    var CLAVE_RECORD = "sala:snake:record";
 
-    var serpiente, dir, siguienteDir, comida, puntos, record = 0, estado = "inicio";
-    var acc = 0, ultimo = 0, particulas = [];
+    var serpiente, dir, colaDir, comida, puntos, record = 0, estado = "inicio";
+    var acc = 0, ultimo = 0, particulas = [], comidos = 0;
 
-    try { record = parseInt(localStorage.getItem(CLAVE_RECORD), 10) || 0; } catch (e) {}
+    try { record = parseInt(localStorage.getItem(CLAVE_RECORD), 10) || parseInt(localStorage.getItem("juego-ejemplo:snake:record"), 10) || 0; } catch (e) {}
     elRecord.textContent = record;
 
     function reiniciar() {
       serpiente = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
-      dir = siguienteDir = DIRS.right;
-      puntos = 0; acc = 0; particulas = [];
+      dir = DIRS.right; colaDir = [];
+      puntos = 0; acc = 0; particulas = []; comidos = 0;
       elPuntos.textContent = 0;
       colocarComida();
     }
@@ -153,12 +153,15 @@
         for (var y = 0; y < COLS; y++)
           if (!serpiente.some(function (s) { return s.x === x && s.y === y; })) libre.push({x:x,y:y});
       comida = libre[Math.floor(Math.random() * libre.length)];
+      if (!comida) return;
+      comida.dorada = comidos > 0 && comidos % 5 === 0;
+      comida.vida = comida.dorada ? 7 : 0;
     }
 
-    function velocidad() { return Math.max(70, 140 - puntos * 3); }
+    function velocidad() { return Math.max(68, 146 - Math.sqrt(puntos + 1) * 11); }
 
     function paso() {
-      dir = siguienteDir;
+      if (colaDir.length) dir = colaDir.shift();
       var cab = { x: serpiente[0].x + dir.x, y: serpiente[0].y + dir.y };
       var choca = cab.x < 0 || cab.y < 0 || cab.x >= COLS || cab.y >= COLS ||
         serpiente.some(function (s) { return s.x === cab.x && s.y === cab.y; });
@@ -166,10 +169,11 @@
 
       serpiente.unshift(cab);
       if (cab.x === comida.x && cab.y === comida.y) {
-        puntos++;
+        var ganancia = comida.dorada ? 5 : 1;
+        puntos += ganancia; comidos++;
         elPuntos.textContent = puntos;
         elStat.classList.remove("bump"); void elStat.offsetWidth; elStat.classList.add("bump");
-        explosion(comida.x * CELDA + CELDA / 2, comida.y * CELDA + CELDA / 2);
+        explosion(comida.x * CELDA + CELDA / 2, comida.y * CELDA + CELDA / 2, comida.dorada);
         if (serpiente.length === COLS * COLS) return terminar(true);
         colocarComida();
       } else {
@@ -177,10 +181,10 @@
       }
     }
 
-    function explosion(x, y) {
-      for (var i = 0; i < 12; i++) {
+    function explosion(x, y, dorada) {
+      for (var i = 0; i < (dorada ? 22 : 12); i++) {
         var a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 70;
-        particulas.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1 });
+        particulas.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, dorada: !!dorada });
       }
     }
 
@@ -200,11 +204,15 @@
       var pulso = 1 + Math.sin(ts / 260) * 0.08;
       var cx = comida.x * CELDA + CELDA / 2, cy = comida.y * CELDA + CELDA / 2;
       ctx.save();
-      ctx.shadowColor = "#ff4f8b"; ctx.shadowBlur = 16;
-      var g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
-      g.addColorStop(0, "#ff9dbd"); g.addColorStop(1, "#ff4f8b");
+      ctx.shadowColor = comida.dorada ? "#ffd166" : "#ff4f8b"; ctx.shadowBlur = comida.dorada ? 24 : 16;
+      var g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, comida.dorada ? 10 : 8);
+      g.addColorStop(0, comida.dorada ? "#fff1a8" : "#ff9dbd"); g.addColorStop(1, comida.dorada ? "#ffb020" : "#ff4f8b");
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(cx, cy, 6.5 * pulso, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, (comida.dorada ? 8 : 6.5) * pulso, 0, Math.PI * 2); ctx.fill();
+      if (comida.dorada) {
+        ctx.strokeStyle = "rgba(255, 241, 168, .9)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 11 + Math.sin(ts / 160) * 2, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.restore();
 
       var n = serpiente.length;
@@ -227,7 +235,7 @@
       particulas = particulas.filter(function (p) { return p.vida > 0; });
       particulas.forEach(function (p) {
         p.x += p.vx * dt; p.y += p.vy * dt; p.vida -= dt * 2.2;
-        ctx.fillStyle = "rgba(255,79,139," + Math.max(p.vida, 0) + ")";
+        ctx.fillStyle = p.dorada ? "rgba(255,209,102," + Math.max(p.vida, 0) + ")" : "rgba(255,79,139," + Math.max(p.vida, 0) + ")";
         ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
       });
     }
@@ -237,6 +245,10 @@
       var dt = Math.min((ts - ultimo) / 1000, 0.1);
       ultimo = ts;
       if (estado === "jugando") {
+        if (comida && comida.dorada) {
+          comida.vida -= dt;
+          if (comida.vida <= 0) { comida.dorada = false; comida.vida = 0; }
+        }
         acc += dt * 1000;
         var v = velocidad();
         while (acc >= v && estado === "jugando") { acc -= v; paso(); }
@@ -249,7 +261,7 @@
       overlay.hidden = false; btnInicio.focus();
     }
 
-    function empezar() { reiniciar(); estado = "jugando"; overlay.hidden = true; }
+    function empezar() { reiniciar(); estado = "jugando"; overlay.hidden = true; btnInicio.blur(); }
 
     function terminar(ganado) {
       estado = "fin";
@@ -257,25 +269,27 @@
         record = puntos; elRecord.textContent = record;
         try { localStorage.setItem(CLAVE_RECORD, String(record)); } catch (e) {}
       }
-      mostrar(ganado ? "¡Tablero completo!" : "Fin de la partida", "Has conseguido " + puntos + (puntos === 1 ? " punto." : " puntos."), "Jugar otra vez");
+      mostrar(ganado ? "¡Tablero completo!" : "Fin de la partida", "Has conseguido " + puntos + (puntos === 1 ? " punto." : " puntos.") + " Las manzanas doradas valen 5.", "Jugar otra vez");
     }
 
     function pausar() {
       if (estado === "jugando") { estado = "pausa"; mostrar("Pausa", "Pulsa continuar o la barra espaciadora.", "Continuar"); }
-      else if (estado === "pausa") { estado = "jugando"; overlay.hidden = true; acc = 0; }
+      else if (estado === "pausa") { estado = "jugando"; overlay.hidden = true; acc = 0; btnInicio.blur(); }
     }
 
     function girar(nombre) {
       var d = DIRS[nombre];
       if (!d || estado !== "jugando") return;
-      if (d.x === -dir.x && d.y === -dir.y) return;
-      siguienteDir = d;
+      var base = colaDir.length ? colaDir[colaDir.length - 1] : dir;
+      if (d.x === -base.x && d.y === -base.y) return;
+      if (d.x === base.x && d.y === base.y) return;
+      if (colaDir.length < 2) colaDir.push(d);
     }
 
     var TECLAS = { ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down", ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right" };
     document.addEventListener("keydown", function (e) {
       if (TECLAS[e.key]) { e.preventDefault(); girar(TECLAS[e.key]); }
-      else if (e.key === " " && document.activeElement !== btnInicio) { e.preventDefault(); pausar(); }
+      else if ((e.key === " " || e.key === "p" || e.key === "P") && document.activeElement !== btnInicio) { e.preventDefault(); pausar(); }
     });
     document.querySelectorAll(".pad button").forEach(function (b) {
       b.addEventListener("click", function () { girar(b.dataset.dir); });
@@ -298,5 +312,6 @@
   })();
 
   </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>

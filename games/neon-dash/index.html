@@ -104,11 +104,11 @@
   var $ = function (i) { return document.getElementById(i); };
   var elPuntos = $("puntos"), stPuntos = $("stPuntos"), elMon = $("monedas"), stMon = $("stMon"), elRecord = $("record");
   var overlay = $("overlay"), ovTitulo = $("ovTitulo"), ovTexto = $("ovTexto"), btnOv = $("btnOv");
-  var CLAVE = "neondash:record";
+  var CLAVE = "sala:neondash:record";
 
   var jug, obst, mons, part, estela, vel, dist, monedas, puntos, estado = "inicio", prox, sost = false, record = 0, ultimo = 0, muerteT = 0, shake = 0, tt = 0;
   var edif = [[], []];
-  try { record = parseInt(localStorage.getItem(CLAVE), 10) || 0; } catch (e) {}
+  try { record = parseInt(localStorage.getItem(CLAVE), 10) || parseInt(localStorage.getItem("neondash:record"), 10) || 0; } catch (e) {}
   elRecord.textContent = record;
   for (var l = 0; l < 2; l++) {
     var bx = 0;
@@ -151,7 +151,11 @@
     if (dist > 2500 && r > .8) { obst.push({ k: "dron", x: x, y: GY - 74, w: 28, h: 28, ph: Math.random() * 6 }); ancho = 40; dron = true; }
     else if (r < .5) { var n = 1 + Math.floor(Math.random() * 3); for (var i = 0; i < n; i++) obst.push({ k: "pincho", x: x + i * 26, w: 26, h: 28 }); ancho = n * 26; }
     else { obst.push({ k: "bloque", x: x, w: 34, h: Math.random() < .2 && dist > 1500 ? 68 : 34 }); ancho = 34; }
-    if (!dron && Math.random() < .65) for (var k = 0; k < 5; k++) mons.push({ x: x + ancho / 2 + (k - 2) * 28, y: GY - 62 - Math.sin(k / 4 * Math.PI) * 60, ph: k });
+    if (!dron && Math.random() < .65) {
+      var desde = mons.length;
+      for (var k = 0; k < 5; k++) mons.push({ x: x + ancho / 2 + (k - 2) * 28, y: GY - 62 - Math.sin(k / 4 * Math.PI) * 60, ph: k, g: false });
+      if (Math.random() < .22) mons[desde + Math.floor(Math.random() * 5)].g = true;
+    }
     prox = ancho + vel * (.8 + Math.random() * .5);
   }
 
@@ -164,7 +168,7 @@
   }
 
   function actualizar(dt) {
-    vel = 320 + Math.min(300, dist * .012); dist += vel * dt; tt += dt;
+    vel = 320 + Math.min(280, dist * .009); dist += vel * dt; tt += dt;
     var np = Math.floor(dist / 10) + monedas * 10; if (np !== puntos) { puntos = np; elPuntos.textContent = puntos; }
 
     var a = 2300; if (jug.vy < 0 && sost && jug.mant > 0) { jug.mant -= dt; a = 800; }
@@ -190,8 +194,9 @@
       var m = mons[i]; m.x -= vel * dt;
       if (m.x < -20) { mons.splice(i, 1); continue; }
       var dx = m.x - (PX + PS / 2), dy = m.y - (jug.y + PS / 2);
-      if (dx * dx + dy * dy < (PS / 2 + 10) * (PS / 2 + 10)) {
-        mons.splice(i, 1); monedas++; elMon.textContent = monedas; bum(stMon); S.moneda(); chispas(m.x, m.y, 45, 6, 90);
+      if (dx * dx + dy * dy < (PS / 2 + 18) * (PS / 2 + 18)) {
+        mons.splice(i, 1); monedas += m.g ? 3 : 1; elMon.textContent = monedas; bum(stMon); S.moneda();
+        chispas(m.x, m.y, m.g ? 48 : 175, m.g ? 10 : 6, m.g ? 130 : 90);
       }
     }
   }
@@ -235,8 +240,8 @@
 
     mons.forEach(function (m) {
       var sq = Math.abs(Math.cos(tt * 4 + m.ph));
-      ctx.save(); ctx.shadowColor = "#ffb020"; ctx.shadowBlur = 10; ctx.fillStyle = "#ffd23d";
-      ctx.beginPath(); ctx.ellipse(m.x, m.y, 2 + 6 * sq, 8, 0, 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.shadowColor = m.g ? "#ffd23d" : "#ffb020"; ctx.shadowBlur = m.g ? 20 : 10; ctx.fillStyle = m.g ? "#ffe36a" : "#ffd23d";
+      ctx.beginPath(); ctx.ellipse(m.x, m.y, (m.g ? 4 : 2) + (m.g ? 8 : 6) * sq, m.g ? 11 : 8, 0, 0, 6.283); ctx.fill(); ctx.restore();
     });
 
     obst.forEach(function (o) {
@@ -311,5 +316,6 @@
   requestAnimationFrame(bucle);
 })();
   </script>
+  <script src="../_shared/auto-fullscreen.js"></script>
 </body>
 </html>

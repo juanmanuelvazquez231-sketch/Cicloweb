@@ -74,7 +74,7 @@ const JUEGOS = [
   {
     id: "snake",
     titulo: "Snake",
-    descripcion: "Come, crece y no te choques. Cada manzana acelera la partida.",
+    descripcion: "Come, crece y no techoices. Cada manzana acelera la partida.",
     categoria: "Arcade",
     rutaHtml: "games/juego-ejemplo/index.html",
     estado: "disponible",
@@ -102,27 +102,27 @@ const JUEGOS = [
     destacable: "Rebota, rompe y limpia la pantalla."
   },
   {
-    id: "2048",
-    titulo: "2048",
-    descripcion: "Une fichas iguales y llega al 2048. Puro vicio de puzzle.",
-    categoria: "Puzzle",
-    rutaHtml: "games/2048/index.html",
-    estado: "disponible",
-    color: "#ffd166",
-    destacable: "Une fichas y alcanza el 2048."
+    "id": "2048",
+    "titulo": "2048",
+    "descripcion": "Une fichas iguales y llega al 2048. Puro vicio de puzzle.",
+    "categoria": "Puzzle",
+    "rutaHtml": "games/2048/index.html",
+    "estado": "disponible",
+    "color": "#ffd166",
+    "destacable": "Une fichas y alcanza el 2048."
   },
   {
-    id: "cazaburbujas",
-    titulo: "Cazaburbujas",
-    descripcion: "Revienta burbujas antes de que se escapen. Rápido y adictivo.",
-    categoria: "Puzzle",
-    rutaHtml: "games/cazaburbujas/index.html",
-    estado: "disponible",
-    color: "#c8f06a",
-    destacable: "Revienta la cadena antes de que suba."
+    "id": "cazaburbujas",
+    "titulo": "Cazaburbujas",
+    "descripcion": "Revienta burbujas antes de que se escapen. Rápido y adictivo.",
+    "categoria": "Puzzle",
+    "rutaHtml": "games/cazaburbujas/index.html",
+    "estado": "disponible",
+    "color": "#c8f06a",
+    "destacable": "Revienta la cadena antes de que suba."
   },
   {
-    id: "memoria",
+    "id": "memoria",
     titulo: "Memoria Duelo",
     descripcion: "Duelo local de memoria para dos jugadores: encontrad parejas y sumad más que el rival.",
     categoria: "Puzzle",
@@ -133,7 +133,7 @@ const JUEGOS = [
     jugadores: 2
   },
   {
-    id: "reflejos",
+    "id": "reflejos",
     titulo: "Reflejos",
     descripcion: "Pulsa justo cuando cambie la señal. Mide tu tiempo de reacción.",
     categoria: "Habilidad",
@@ -143,7 +143,7 @@ const JUEGOS = [
     destacable: "Reacciona antes de que sea tarde."
   },
   {
-    id: "apilador",
+    "id": "apilador",
     titulo: "Apilador",
     descripcion: "Apila bloques con precisión milimétrica. Cuanto más alto, mejor.",
     categoria: "Habilidad",
@@ -151,5 +151,15 @@ const JUEGOS = [
     estado: "proximamente",
     color: "#7ad6ff",
     destacable: "Coloca el bloque perfecto."
+  },
+  {
+    "id": "futbol",
+    titulo: "Adivina el Jugador",
+    descripcion: "Adivina el nombre del jugador famoso con 3 pistas: equipo, edad y posición.",
+    categoria: "Deportes",
+    rutaHtml: "games/futbol/index.html",
+    estado: "disponible",
+    color: "#ffd166",
+    destacable: "3 pistas, 3 intentos. ¿Conoces al jugador?"
   }
 ];
