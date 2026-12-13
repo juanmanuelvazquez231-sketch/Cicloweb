@@ -1,0 +1,78 @@
+===========================================================
+SALA DE JUEGOS · TRASPASO / SIGUIENTE ENTREGA
+Actualizado: 2026-12-13
+===========================================================
+
+LO QUE NECESITO DE TI (una sola vez)
+------------------------------------
+1) Acceso al repositorio de GitHub.
+   - URL recibida: https://github.com/juanmanuelvazquez231-sketch/Cicloweb
+   - GitHub contesta "Repository not found": o no existe todavía,
+     o es privado y este equipo no tiene credenciales de tu cuenta.
+   - Solución: créalo público y vacío, o inicia sesión en GitHub en
+     este equipo / pásame un token con permiso "repo".
+
+2) Para Supabase: URL del proyecto y anon/public key
+   (Project Settings > API). La anon key es pública y va en
+   js/supabase-config.js. NUNCA la service_role.
+
+QUÉ HARÉ EN CADA CAMBIO A PARTIR DE AHORA
+-----------------------------------------
+Cada vez que me pidas un cambio:
+  1. Lo implemento y lo pruebo en navegador.
+  2. git add -A + commit descriptivo + git push al repo.
+  3. Preparo/actualizo los SQL de /supabase listos para pegar.
+  4. Anoto aquí lo hecho y lo pendiente.
+
+REPOSITORIO
+-----------
+Repo configurado como origin:
+  https://github.com/juanmanuelvazquez231-sketch/Cicloweb.git
+
+Estado del push: PENDIENTE.
+GitHub responde "Repository not found". Suele significar una de dos:
+  a) El repositorio todavía no existe en la cuenta.
+  b) El repositorio es privado y este equipo no tiene credenciales
+     de esa cuenta (el helper de Git está configurado, pero no hay
+     sesión de GitHub válida ni token).
+Para desbloquearlo:
+  - Opción fácil: crea el repo "Cicloweb" público y vacío.
+  - Opción privada: inicia sesión con GitHub en este equipo
+    (Git Credential Manager) o facilita un token con permiso "repo".
+Comprobación rápida del estado:
+  git -C "C:\Users\zd007\Desktop\juegos ciclo" push -u origin main
+
+HECHO EN ESTA ENTREGA
+---------------------
+- Corregido el arranque de Nova Strike, Turbo Rush y Neon Dash:
+  tenían un bloque de script roto (SyntaxError) que impedía que
+  el botón "Jugar" hiciera nada.
+- Reconectado el sonido de esos tres juegos al sintetizador global
+  (sus métodos locales S.ola, S.beep, etc. estaban vacíos y
+  lanzaban errores en cada fotograma).
+- Verificado el arranque real de los 13 juegos jugables.
+- Cazaburbujas y Memoria Duelo funcionan correctamente (mi test
+  inicial las marcó por error porque el botón quedaba por debajo
+  del pliegue; con scroll arrancan sin problemas).
+- Preparado Supabase:
+    supabase/001_schema.sql      (tabla + RLS + trigger + índice)
+    supabase/002_seed_games.sql  (15 juegos, idempotente, jugadores/orden numéricos)
+    supabase/README.md           (paso a paso)
+- index.html carga el catálogo remoto automáticamente si hay URL + anon key.
+- js/supabase-config.js mapea también el campo "jugadores".
+- .gitignore ignora .taste-skill (capturas locales de diseño).
+- Repo git inicializado en rama main con el primer commit local:
+    7e3d978 Sala de Juegos: arregla arranque de Nova Strike, Turbo Rush y Neon Dash...
+
+PENDIENTE INMEDIATO
+-------------------
+[ ] Dar acceso al repo Cicloweb (público o credenciales/token) y hacer el primer push.
+[ ] Pegar 001_schema.sql y 002_seed_games.sql en Supabase.
+[ ] Rellenar js/supabase-config.js con URL + anon key.
+[ ] Desplegar en Vercel y comprobar el portal.
+
+SIGUIENTE MEJORA SUGERIDA
+-------------------------
+- Multijugador online real (Supabase Realtime) o marcador global
+  de récords por juego usando una tabla "scores".
+- Completar los dos juegos "Próximamente": Reflejos y Apilador.

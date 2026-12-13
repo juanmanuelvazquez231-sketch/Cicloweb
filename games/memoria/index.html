@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memoria Duelo | Sala de Juegos</title>
+  <meta name="description" content="Duelo local de memoria para dos jugadores: encontrad parejas, encadenad aciertos y sumad más que vuestro rival.">
+  <meta name="theme-color" content="#0a0914">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../_shared/arcade.css">
+  <style>
+    :root { --w: 900px; --n: 3; }
+    .stage { padding: clamp(0.7rem, 2vw, 1.2rem); gap: 0.8rem; }
+    .board-wrap { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.7rem; }
+
+    .turn {
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.55rem 0.8rem; background: var(--panel); border: 2px solid var(--line);
+    }
+    .turn__dot { width: 10px; height: 10px; background: var(--c, var(--teal)); flex: 0 0 auto; }
+    .turn__text { margin: 0; font-family: var(--display); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.02em; }
+
+    .stat.is-turn { border-color: var(--teal); background: #10302d; }
+    .stat--p2.is-turn { border-color: var(--pink); background: #301222; }
+
+    .board { display: grid; grid-template-columns: repeat(var(--c, 4), minmax(0, 1fr)); gap: clamp(0.4rem, 1.2vw, 0.7rem); }
+    .card {
+      position: relative; aspect-ratio: 1 / 1.06; padding: 0;
+      border: 0; background: none; cursor: pointer; perspective: 700px;
+    }
+    .card__inner {
+      position: absolute; inset: 0; transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .card.is-up .card__inner,
+    .card.is-matched .card__inner { transform: rotateY(180deg); }
+    .card:not(.is-up):not(.is-matched):hover .card__inner { transform: translateY(-3px); }
+    .card:not(.is-up):not(.is-matched):focus-visible .card__inner { transform: translateY(-3px); }
+
+    .card__back,
+    .card__face {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .card__back {
+      background: #1d1938; border: 2px solid #3a3560;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%23ffffff' fill-opacity='0.14'/%3E%3C/svg%3E");
+    }
+    .card__back::after {
+      content: "?"; font-family: var(--display); font-size: clamp(1.2rem, 4vw, 2rem);
+      font-weight: 700; color: #7f78ad;
+    }
+    .card__face {
+      transform: rotateY(180deg);
+      background: #16132a; border: 2px solid #332e55;
+      color: var(--accent, var(--teal));
+      font-family: var(--display); font-weight: 700;
+      font-size: clamp(0.66rem, 2.1vw, 1.3rem); letter-spacing: 0.04em;
+      padding: 0.2rem; text-align: center; line-height: 1.1;
+    }
+    .card__face::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+      background: var(--accent, var(--teal));
+    }
+    .card.is-matched .card__face { background: #201a38; animation: pop 0.45s ease-out; }
+    .card.is-miss { animation: wobble 0.3s; }
+    .card.is-miss .card__face { background: #2a1330; }
+
+    @keyframes pop { 50% { scale: 1.08; } }
+    @keyframes wobble { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+    .confetti {
+      position: absolute; top: -14px; width: 8px; height: 14px;
+      pointer-events: none; z-index: 6; animation: fall 1.7s ease-out forwards;
+    }
+    @keyframes fall { to { transform: translateY(640px) rotate(560deg); opacity: 0; } }
+
+    .shell:fullscreen .board-wrap, .shell:-webkit-full-screen .board-wrap { max-width: min(720px, 82svh); }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver al portal</a>
+        <h1><span class="title-dot title-dot--violet" aria-hidden="true"></span>Memoria Duelo</h1>
+      </div>
+      <div class="right">
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat stat--p1" id="st1"><span>Jugador 1</span><strong id="p1-pairs">0</strong></div>
+      <div class="stat"><span>Parejas</span><strong id="found">0/8</strong></div>
+      <div class="stat stat--p2" id="st2"><span>Jugador 2</span><strong id="p2-pairs">0</strong></div>
+    </div>
+
+    <div class="cabinet"><div class="stage">
+      <div class="board-wrap">
+        <div class="turn" id="turn-bar">
+          <span class="turn__dot" aria-hidden="true"></span>
+          <p class="turn__text" id="turn-text" aria-live="polite">Turno del Jugador 1</p>
+        </div>
+        <div class="board" id="board" aria-label="Tablero de parejas para dos jugadores"></div>
+      </div>
+
+      <div class="overlay" id="overlay">
+        <p class="overlay__eyebrow">Duelo de parejas</p>
+        <h2 id="ov-title">Memoria Duelo</h2>
+        <p id="ov-text">Dos jugadores, un tablero y ocho parejas. Si aciertas, repites turno. Quien sume más parejas se lleva la partida.</p>
+        <div class="overlay__keys">
+          <span class="overlay__key"><b>P1</b> Ratón o táctil</span>
+          <span class="overlay__key"><b>P2</b> Mismo tablero</span>
+        </div>
+        <button class="btn" id="start-btn" type="button">Jugar</button>
+      </div>
+    </div></div>
+
+    <p class="hint">Toca dos cartas para buscar la pareja. Si fallas, cambia el turno. <kbd>F</kbd> pantalla completa y el botón <b>SON</b> controla el sonido.</p>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var WORDS = ["SOL", "LUNA", "RAYO", "ROCA", "MAR", "FLOR", "NUBE", "FUEGO"];
+    var ACCENTS = ["#35e0c8", "#ff4d8d", "#ffd166", "#c8f06a", "#7c5cff", "#ff8a3d", "#63e6c3", "#b89cff"];
+    var PAIRS = WORDS.length;
+
+    var board = document.getElementById("board");
+    var overlay = document.getElementById("overlay");
+    var ovTitle = document.getElementById("ov-title");
+    var ovText = document.getElementById("ov-text");
+    var startBtn = document.getElementById("start-btn");
+    var p1El = document.getElementById("p1-pairs");
+    var p2El = document.getElementById("p2-pairs");
+    var foundEl = document.getElementById("found");
+    var st1 = document.getElementById("st1");
+    var st2 = document.getElementById("st2");
+    var turnBar = document.getElementById("turn-bar");
+    var turnText = document.getElementById("turn-text");
+
+    var first = null;
+    var lock = false;
+    var found = 0;
+    var turn = 1;
+    var scores = { 1: 0, 2: 0 };
+    var over = false;
+    var streak = 0;
+
+    function sfx(name) {
+      if (window.SFX && typeof window.SFX[name] === "function") window.SFX[name]();
+    }
+
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i];
+        a[i] = a[j];
+        a[j] = t;
+      }
+      return a;
+    }
+
+    function updateStats() {
+      p1El.textContent = String(scores[1]);
+      p2El.textContent = String(scores[2]);
+      foundEl.textContent = found + "/" + PAIRS;
+      turnBar.style.setProperty("--c", turn === 1 ? "#35e0c8" : "#ff4d8d");
+      st1.classList.toggle("is-turn", !over && turn === 1);
+      st2.classList.toggle("is-turn", !over && turn === 2);
+      if (over) turnText.textContent = "Partida terminada";
+      else turnText.textContent = "Turno del Jugador " + turn;
+    }
+
+    function buildBoard() {
+      board.textContent = "";
+      var deck = [];
+      for (var i = 0; i < PAIRS; i++) { deck.push(i); deck.push(i); }
+      shuffle(deck);
+
+      deck.forEach(function (k, index) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "card";
+        b.dataset.k = String(k);
+        b.dataset.index = String(index);
+        b.style.setProperty("--accent", ACCENTS[k]);
+        b.setAttribute("aria-label", "Carta oculta " + (index + 1));
+
+        var inner = document.createElement("span");
+        inner.className = "card__inner";
+        var back = document.createElement("span");
+        back.className = "card__back";
+        var face = document.createElement("span");
+        face.className = "card__face";
+        face.textContent = WORDS[k];
+        inner.appendChild(back);
+        inner.appendChild(face);
+        b.appendChild(inner);
+
+        b.addEventListener("click", function () { flip(b); });
+        board.appendChild(b);
+      });
+    }
+
+    function flip(card) {
+      if (lock || over) return;
+      if (card.classList.contains("is-up") || card.classList.contains("is-matched")) return;
+      if (!first) {
+        card.classList.add("is-up");
+        card.setAttribute("aria-label", "Carta descubierta: " + WORDS[card.dataset.k]);
+        first = card;
+        sfx("blip");
+        return;
+      }
+
+      lock = true;
+      card.classList.add("is-up");
+      card.setAttribute("aria-label", "Carta descubierta: " + WORDS[card.dataset.k]);
+
+      var a = first;
+      var b = card;
+
+      if (a.dataset.k === b.dataset.k) {
+        scores[turn] += 1;
+        found += 1;
+        streak += 1;
+        a.classList.add("is-matched");
+        b.classList.add("is-matched");
+        a.setAttribute("aria-label", "Pareja encontrada: " + WORDS[a.dataset.k]);
+        b.setAttribute("aria-label", "Pareja encontrada: " + WORDS[b.dataset.k]);
+        sfx(streak > 1 ? "power" : "pickup");
+        first = null;
+        lock = false;
+        updateStats();
+        if (found === PAIRS) { window.setTimeout(endGame, 650); }
+      } else {
+        streak = 0;
+        sfx("back");
+        window.setTimeout(function () {
+          a.classList.add("is-miss");
+          b.classList.add("is-miss");
+        }, 220);
+        window.setTimeout(function () {
+          a.classList.remove("is-up", "is-miss");
+          b.classList.remove("is-up", "is-miss");
+          a.setAttribute("aria-label", "Carta oculta");
+          b.setAttribute("aria-label", "Carta oculta");
+          first = null;
+          lock = false;
+          turn = turn === 1 ? 2 : 1;
+          updateStats();
+          sfx("hover");
+        }, 900);
+      }
+    }
+
+    function confetti() {
+      var colors = ["#35e0c8", "#ff4d8d", "#ffd166", "#c8f06a", "#7c5cff"];
+      var stage = board.closest(".stage");
+      if (!stage) return;
+      for (var i = 0; i < 34; i++) {
+        var piece = document.createElement("i");
+        piece.className = "confetti";
+        piece.style.left = Math.round(Math.random() * 100) + "%";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = (Math.random() * 0.5) + "s";
+        stage.appendChild(piece);
+        window.setTimeout(function (el) {
+          return function () { el.remove(); };
+        }(piece), 2600);
+      }
+    }
+
+    function endGame() {
+      over = true;
+      updateStats();
+      var winner = scores[1] === scores[2] ? 0 : (scores[1] > scores[2] ? 1 : 2);
+      if (winner === 0) {
+        ovTitle.textContent = "Empate";
+        ovText.textContent = "Los dos acabasteis con " + scores[1] + " parejas. La revancha decide.";
+        sfx("point");
+      } else {
+        ovTitle.textContent = "Gana el Jugador " + winner;
+        ovText.textContent = "Resultado final " + scores[1] + " - " + scores[2] + ". ¿Otra partida?";
+        sfx("power");
+      }
+      startBtn.textContent = "Revancha";
+      overlay.hidden = false;
+      startBtn.focus();
+      confetti();
+    }
+
+    function newGame() {
+      first = null;
+      lock = false;
+      found = 0;
+      turn = 1;
+      scores = { 1: 0, 2: 0 };
+      over = false;
+      streak = 0;
+      overlay.hidden = true;
+      startBtn.textContent = "Jugar";
+      startBtn.blur();
+      if (window.SFX) window.SFX.initAudio();
+      buildBoard();
+      updateStats();
+      sfx("start");
+    }
+
+    startBtn.onclick = newGame;
+
+    buildBoard();
+    updateStats();
+  })();
+  </script>
+</body>
+</html>

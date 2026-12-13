@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Snake | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+  <!--
+    PLANTILLA DE JUEGO
+    Archivo 100% autocontenido (CSS y JS dentro): funciona igual en local, en Vercel
+    y con cleanUrls. Para crear otro juego: copia esta carpeta, conserva el botón
+    "Volver al portal" y sustituye el bloque LÓGICA DEL JUEGO.
+  -->
+  <style>
+    :root{--bg:#0a0914;--panel:#16132a;--panel-2:#1d1938;--line:#2a2648;--ink:#f4f2ff;--muted:#b7b1da;--pink:#63e6c3;--cyan:#35e0c8;--yellow:#ffd166;--font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Chakra Petch","DM Sans",system-ui,sans-serif;}
+    *{box-sizing:border-box}
+    html{color-scheme:dark}
+    body{margin:0;min-height:100svh;font-family:var(--font);color:var(--ink);background-color:var(--bg);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M44 0H0V44' fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");}
+    :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    button{font-family:inherit}
+    .shell,.game{width:min(560px,100% - 2rem);margin:0 auto;padding:1rem 0 2rem;display:flex;flex-direction:column;gap:1rem;min-height:100svh}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .back{display:inline-flex;align-items:center;gap:.55rem;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:700;min-height:44px;font-family:var(--display);letter-spacing:.02em;padding:.6rem 1rem;border:2px solid #343055;background:transparent;transition:color .2s,border-color .2s,transform .2s}
+    .back:hover{color:var(--ink);border-color:var(--pink);transform:translateX(-2px)}
+    .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    h1{margin:0;display:flex;align-items:center;gap:.7rem;font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:.02em}
+    .title-dot{width:10px;height:10px;background:var(--pink);display:inline-block;flex:0 0 auto}
+    .right{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .mute,.fullscreen-btn{width:44px;height:44px;font-size:.78rem;font-family:var(--display);font-weight:700;color:var(--muted);cursor:pointer;background:transparent;border:2px solid #343055;display:inline-flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+    .mute:hover,.fullscreen-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+    .fullscreen-btn{font-size:1rem}
+    .hud,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .hud__box,.stat{padding:.75rem 1rem;background:var(--panel);border:2px solid var(--line)}
+    .hud__label,.stat span{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.2rem;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .hud__box strong,.stat strong{display:inline-block;font-family:var(--display);font-size:1.7rem;line-height:1;letter-spacing:-.02em}
+    .cabinet{padding:10px;background:#1a1733;border:3px solid #332d5c}
+    .stage{position:relative;overflow:hidden;background:#090714}
+    .stage::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='2' fill='%23000000' fill-opacity='0.14'/%3E%3C/svg%3E");pointer-events:none;z-index:2}
+    canvas{display:block;width:100%;height:auto;touch-action:none}
+    .overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:2rem;background:rgba(10,9,20,.84)}
+    .overlay[hidden]{display:none !important}
+    .overlay h2,.overlay__title{margin:0;font-family:var(--display);font-size:clamp(2rem,6vw,3.2rem);line-height:.92;letter-spacing:-.02em}
+    .overlay p,.overlay__text{margin:0;color:#d8d2ef;max-width:32ch;line-height:1.6}
+    .btn{padding:.9rem 1.8rem;font:700 1rem var(--display);color:#140810;cursor:pointer;border:0;background:var(--pink);letter-spacing:.02em;min-height:52px;transition:transform .2s,background-color .2s}
+    .btn:hover{transform:translateY(-2px);background:#ff6aa0}
+    .hint{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6;text-align:center}
+    .touch{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1rem}
+    .touch__btn{min-height:56px;border:2px solid #3a3560;background:var(--panel);color:var(--ink);font:700 1.1rem var(--display);cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+    .touch__btn:active,.touch__btn.is-down{background:#25224a;border-color:var(--cyan)}
+    .touch__btn--fire{background:#2a1830;border-color:var(--pink);color:#ffd6e6}
+    .shell:fullscreen,.shell:-webkit-full-screen,.game:fullscreen,.game:-webkit-full-screen{max-width:100%;width:100%;min-height:100svh;padding:1rem;background:var(--bg);overflow:auto;justify-content:center}
+    .shell:fullscreen .cabinet,.shell:-webkit-full-screen .cabinet,.game:fullscreen .cabinet,.game:-webkit-full-screen .cabinet{flex:1;display:flex;flex-direction:column}
+    .shell:fullscreen .stage,.shell:-webkit-full-screen .stage,.game:fullscreen .stage,.game:-webkit-full-screen .stage{flex:1;display:flex}
+    .shell:fullscreen canvas,.shell:-webkit-full-screen canvas,.game:fullscreen canvas,.game:-webkit-full-screen canvas{width:100%;height:auto;max-height:calc(100svh - 220px);object-fit:contain;margin:auto}
+    .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin:1rem auto 0;touch-action:manipulation}
+    .pad button{border:2px solid #343055;background:var(--panel);color:var(--ink);font:700 1.1rem var(--display);cursor:pointer}
+    .pad button:active,.pad button.is-down{background:#25224a;border-color:var(--cyan)}
+    .pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+    @media (pointer:fine){.pad{display:none}}
+
+    .overlay__eyebrow{margin:0;font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+    .hud__val{display:inline-block}
+    @media (max-width:560px){.hud,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <a class="back" href="../../index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Volver al portal
+      </a>
+      <h1><span class="title-dot" aria-hidden="true"></span>Snake</h1>
+      <div class="right"><button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button><button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" id="statPuntos"><span>Puntos</span><strong id="puntos">0</strong></div>
+      <div class="stat"><span>Récord</span><strong id="record">0</strong></div>
+    </div>
+
+    <div class="cabinet">
+      <div class="stage">
+        <canvas id="lienzo" aria-label="Tablero de Snake"></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="ovTitulo">Snake</h2>
+          <p id="ovTexto">Come manzanas sin chocar con los muros ni contigo.</p>
+          <button class="btn" id="btnInicio" type="button">Jugar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad" aria-label="Controles táctiles">
+      <button class="up" type="button" data-dir="up" aria-label="Arriba">ARRIBA</button>
+      <button class="left" type="button" data-dir="left" aria-label="Izquierda">IZQ</button>
+      <button class="down" type="button" data-dir="down" aria-label="Abajo">ABAJO</button>
+      <button class="right" type="button" data-dir="right" aria-label="Derecha">DER</button>
+    </div>
+    <p class="hint">Flechas o WASD para moverte. Espacio para pausar. En móvil, desliza sobre el tablero. F para pantalla completa.</p>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script>
+  /* ============ LÓGICA DEL JUEGO (sustituye este bloque en tus juegos) ============ */
+  (function () {
+    "use strict";
+  // --- sonido + pantalla completa (añadido) ---
+  var _muteBtn = document.getElementById('mute');
+  function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
+  var _fsBtn = document.getElementById('fullscreen-btn');
+  var _shell = document.querySelector('.shell') || document.querySelector('.game');
+  function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
+  if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
+  document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
+  // --- fin añadidos ---
+
+
+    var COLS = 20, CELDA = 20, SIZE = COLS * CELDA;
+    var canvas = document.getElementById("lienzo");
+    var ctx = canvas.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = SIZE * dpr; canvas.height = SIZE * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var elPuntos = document.getElementById("puntos");
+    var elStat = document.getElementById("statPuntos");
+    var elRecord = document.getElementById("record");
+    var overlay = document.getElementById("overlay");
+    var ovTitulo = document.getElementById("ovTitulo");
+    var ovTexto = document.getElementById("ovTexto");
+    var btnInicio = document.getElementById("btnInicio");
+
+    var DIRS = { up: {x:0,y:-1}, down: {x:0,y:1}, left: {x:-1,y:0}, right: {x:1,y:0} };
+    var CLAVE_RECORD = "juego-ejemplo:snake:record";
+
+    var serpiente, dir, siguienteDir, comida, puntos, record = 0, estado = "inicio";
+    var acc = 0, ultimo = 0, particulas = [];
+
+    try { record = parseInt(localStorage.getItem(CLAVE_RECORD), 10) || 0; } catch (e) {}
+    elRecord.textContent = record;
+
+    function reiniciar() {
+      serpiente = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
+      dir = siguienteDir = DIRS.right;
+      puntos = 0; acc = 0; particulas = [];
+      elPuntos.textContent = 0;
+      colocarComida();
+    }
+
+    function colocarComida() {
+      var libre = [];
+      for (var x = 0; x < COLS; x++)
+        for (var y = 0; y < COLS; y++)
+          if (!serpiente.some(function (s) { return s.x === x && s.y === y; })) libre.push({x:x,y:y});
+      comida = libre[Math.floor(Math.random() * libre.length)];
+    }
+
+    function velocidad() { return Math.max(70, 140 - puntos * 3); }
+
+    function paso() {
+      dir = siguienteDir;
+      var cab = { x: serpiente[0].x + dir.x, y: serpiente[0].y + dir.y };
+      var choca = cab.x < 0 || cab.y < 0 || cab.x >= COLS || cab.y >= COLS ||
+        serpiente.some(function (s) { return s.x === cab.x && s.y === cab.y; });
+      if (choca) return terminar();
+
+      serpiente.unshift(cab);
+      if (cab.x === comida.x && cab.y === comida.y) {
+        puntos++;
+        elPuntos.textContent = puntos;
+        elStat.classList.remove("bump"); void elStat.offsetWidth; elStat.classList.add("bump");
+        explosion(comida.x * CELDA + CELDA / 2, comida.y * CELDA + CELDA / 2);
+        if (serpiente.length === COLS * COLS) return terminar(true);
+        colocarComida();
+      } else {
+        serpiente.pop();
+      }
+    }
+
+    function explosion(x, y) {
+      for (var i = 0; i < 12; i++) {
+        var a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 70;
+        particulas.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1 });
+      }
+    }
+
+    function rr(x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+    }
+
+    function dibujar(ts, dt) {
+      ctx.fillStyle = "#0d0b1d";
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.fillStyle = "rgba(255,255,255,.035)";
+      for (var x = 0; x < COLS; x++)
+        for (var y = 0; y < COLS; y++)
+          if ((x + y) % 2 === 0) ctx.fillRect(x * CELDA, y * CELDA, CELDA, CELDA);
+
+      // Manzana con brillo
+      var pulso = 1 + Math.sin(ts / 260) * 0.08;
+      var cx = comida.x * CELDA + CELDA / 2, cy = comida.y * CELDA + CELDA / 2;
+      ctx.save();
+      ctx.shadowColor = "#ff4f8b"; ctx.shadowBlur = 16;
+      var g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 8);
+      g.addColorStop(0, "#ff9dbd"); g.addColorStop(1, "#ff4f8b");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, 6.5 * pulso, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Serpiente: de la cola a la cabeza, con degradado
+      var n = serpiente.length;
+      for (var i = n - 1; i >= 0; i--) {
+        var s = serpiente[i], t = n > 1 ? i / (n - 1) : 0;
+        ctx.fillStyle = "hsl(" + (172 + 28 * t) + " 68% " + (62 - 20 * t) + "%)";
+        if (i === 0) { ctx.save(); ctx.shadowColor = "#36d6c3"; ctx.shadowBlur = 12; }
+        rr(s.x * CELDA + 1, s.y * CELDA + 1, CELDA - 2, CELDA - 2, i === 0 ? 7 : 5);
+        ctx.fill();
+        if (i === 0) ctx.restore();
+      }
+      // Ojos
+      var h = serpiente[0], hx = h.x * CELDA + CELDA / 2, hy = h.y * CELDA + CELDA / 2;
+      [-1, 1].forEach(function (lado) {
+        var ex = hx + dir.x * 3 + (-dir.y) * 4 * lado, ey = hy + dir.y * 3 + dir.x * 4 * lado;
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey, 2.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0a0914"; ctx.beginPath(); ctx.arc(ex + dir.x * 0.8, ey + dir.y * 0.8, 1.3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Partículas
+      particulas = particulas.filter(function (p) { return p.vida > 0; });
+      particulas.forEach(function (p) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vida -= dt * 2.2;
+        ctx.fillStyle = "rgba(255,79,139," + Math.max(p.vida, 0) + ")";
+        ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      });
+    }
+
+    function bucle(ts) {
+      requestAnimationFrame(bucle);
+      var dt = Math.min((ts - ultimo) / 1000, 0.1);
+      ultimo = ts;
+      if (estado === "jugando") {
+        acc += dt * 1000;
+        var v = velocidad();
+        while (acc >= v && estado === "jugando") { acc -= v; paso(); }
+      }
+      dibujar(ts, dt);
+    }
+
+    function mostrar(titulo, texto, boton) {
+      ovTitulo.textContent = titulo; ovTexto.textContent = texto; btnInicio.textContent = boton;
+      overlay.hidden = false; btnInicio.focus();
+    }
+
+    function empezar() { reiniciar(); estado = "jugando"; overlay.hidden = true; }
+
+    function terminar(ganado) {
+      estado = "fin";
+      if (puntos > record) {
+        record = puntos; elRecord.textContent = record;
+        try { localStorage.setItem(CLAVE_RECORD, String(record)); } catch (e) {}
+      }
+      mostrar(ganado ? "¡Tablero completo!" : "Fin de la partida", "Has conseguido " + puntos + (puntos === 1 ? " punto." : " puntos."), "Jugar otra vez");
+    }
+
+    function pausar() {
+      if (estado === "jugando") { estado = "pausa"; mostrar("Pausa", "Pulsa continuar o la barra espaciadora.", "Continuar"); }
+      else if (estado === "pausa") { estado = "jugando"; overlay.hidden = true; acc = 0; }
+    }
+
+    function girar(nombre) {
+      var d = DIRS[nombre];
+      if (!d || estado !== "jugando") return;
+      if (d.x === -dir.x && d.y === -dir.y) return;
+      siguienteDir = d;
+    }
+
+    var TECLAS = { ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down", ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right" };
+    document.addEventListener("keydown", function (e) {
+      if (TECLAS[e.key]) { e.preventDefault(); girar(TECLAS[e.key]); }
+      else if (e.key === " " && document.activeElement !== btnInicio) { e.preventDefault(); pausar(); }
+    });
+    document.querySelectorAll(".pad button").forEach(function (b) {
+      b.addEventListener("click", function () { girar(b.dataset.dir); });
+    });
+
+    var inicio = null;
+    canvas.addEventListener("pointerdown", function (e) { inicio = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointerup", function (e) {
+      if (!inicio) return;
+      var dx = e.clientX - inicio.x, dy = e.clientY - inicio.y; inicio = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      girar(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+    });
+
+    btnInicio.addEventListener("click", function () { if (estado === "pausa") pausar(); else empezar(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && estado === "jugando") pausar(); });
+
+    reiniciar();
+    requestAnimationFrame(bucle);
+  })();
+  /* ============ FIN DE LA LÓGICA DEL JUEGO ============ */
+  </script>
+</body>
+</html>

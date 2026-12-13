@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Órbita | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff8a3d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%230a0914' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0914;--panel:#16132a;--panel-2:#1d1938;--line:#2a2648;--ink:#f4f2ff;--muted:#b7b1da;--pink:#ff8a3d;--cyan:#35e0c8;--yellow:#ffd166;--font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Chakra Petch","DM Sans",system-ui,sans-serif;}
+    *{box-sizing:border-box}
+    html{color-scheme:dark}
+    body{margin:0;min-height:100svh;font-family:var(--font);color:var(--ink);background-color:var(--bg);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M44 0H0V44' fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");}
+    :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    button{font-family:inherit}
+    .shell,.game{width:min(560px,100% - 2rem);margin:0 auto;padding:1rem 0 2rem;display:flex;flex-direction:column;gap:1rem;min-height:100svh}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .back{display:inline-flex;align-items:center;gap:.55rem;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:700;min-height:44px;font-family:var(--display);letter-spacing:.02em;padding:.6rem 1rem;border:2px solid #343055;background:transparent;transition:color .2s,border-color .2s,transform .2s}
+    .back:hover{color:var(--ink);border-color:var(--pink);transform:translateX(-2px)}
+    .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    h1{margin:0;display:flex;align-items:center;gap:.7rem;font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:.02em}
+    .title-dot{width:10px;height:10px;background:var(--pink);display:inline-block;flex:0 0 auto}
+    .right{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .mute,.fullscreen-btn{width:44px;height:44px;font-size:.78rem;font-family:var(--display);font-weight:700;color:var(--muted);cursor:pointer;background:transparent;border:2px solid #343055;display:inline-flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+    .mute:hover,.fullscreen-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+    .fullscreen-btn{font-size:1rem}
+    .hud,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .hud__box,.stat{padding:.75rem 1rem;background:var(--panel);border:2px solid var(--line)}
+    .hud__label,.stat span{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.2rem;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .hud__box strong,.stat strong{display:inline-block;font-family:var(--display);font-size:1.7rem;line-height:1;letter-spacing:-.02em}
+    .cabinet{padding:10px;background:#1a1733;border:3px solid #332d5c}
+    .stage{position:relative;overflow:hidden;background:#090714}
+    .stage::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='2' fill='%23000000' fill-opacity='0.14'/%3E%3C/svg%3E");pointer-events:none;z-index:2}
+    canvas{display:block;width:100%;height:auto;touch-action:none}
+    .overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:2rem;background:rgba(10,9,20,.84)}
+    .overlay[hidden]{display:none !important}
+    .overlay h2,.overlay__title{margin:0;font-family:var(--display);font-size:clamp(2rem,6vw,3.2rem);line-height:.92;letter-spacing:-.02em}
+    .overlay p,.overlay__text{margin:0;color:#d8d2ef;max-width:32ch;line-height:1.6}
+    .btn{padding:.9rem 1.8rem;font:700 1rem var(--display);color:#140810;cursor:pointer;border:0;background:var(--pink);letter-spacing:.02em;min-height:52px;transition:transform .2s,background-color .2s}
+    .btn:hover{transform:translateY(-2px);background:#ff6aa0}
+    .hint{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6;text-align:center}
+    .touch{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1rem}
+    .touch__btn{min-height:56px;border:2px solid #3a3560;background:var(--panel);color:var(--ink);font:700 1.1rem var(--display);cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+    .touch__btn:active,.touch__btn.is-down{background:#25224a;border-color:var(--cyan)}
+    .touch__btn--fire{background:#2a1830;border-color:var(--pink);color:#ffd6e6}
+    .shell:fullscreen,.shell:-webkit-full-screen,.game:fullscreen,.game:-webkit-full-screen{max-width:100%;width:100%;min-height:100svh;padding:1rem;background:var(--bg);overflow:auto;justify-content:center}
+    .shell:fullscreen .cabinet,.shell:-webkit-full-screen .cabinet,.game:fullscreen .cabinet,.game:-webkit-full-screen .cabinet{flex:1;display:flex;flex-direction:column}
+    .shell:fullscreen .stage,.shell:-webkit-full-screen .stage,.game:fullscreen .stage,.game:-webkit-full-screen .stage{flex:1;display:flex}
+    .shell:fullscreen canvas,.shell:-webkit-full-screen canvas,.game:fullscreen canvas,.game:-webkit-full-screen canvas{width:100%;height:auto;max-height:calc(100svh - 220px);object-fit:contain;margin:auto}
+    
+
+    .overlay__eyebrow{margin:0;font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+    .hud__val{display:inline-block}
+    @media (max-width:560px){.hud,.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+  </style>
+</head>
+ <body>
+  <main class="shell">
+    <div class="top">
+      <a class="back" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver al portal</a>
+      <div class="right">
+        <h1><span class="title-dot" aria-hidden="true"></span>Órbita</h1>
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="hud__label">Puntos</span><strong id="score" class="hud__val">0</strong></div>
+      <div class="stat"><span class="hud__label">Récord</span><strong id="best" class="hud__val">0</strong></div>
+      <div class="stat"><span class="hud__label">Nivel</span><strong id="level" class="hud__val">1</strong></div>
+    </div>
+
+    <div class="cabinet"><div class="stage" id="stage">
+      <canvas id="c" width="800" height="800" aria-label="Juego Órbita" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <p class="overlay__eyebrow">Un toque, un salto</p>
+        <h2 id="ovTitle">Órbita</h2>
+        <p id="ovText">Salta entre anillos y evita las púas. Cada pasada suma.</p>
+        <button class="btn" id="btn" type="button">Jugar</button>
+      </div>
+    </div></div>
+
+    <p class="hint">Pulsa espacio, clic o toca la pantalla para cambiar de órbita. F para pantalla completa.</p>
+
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+<script>
+  (() => {
+    // --- sonido + pantalla completa (añadido) ---
+    var _muteBtn = document.getElementById('mute');
+    function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
+    var _fsBtn = document.getElementById('fullscreen-btn');
+    var _shell = document.querySelector('.shell');
+    function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
+    if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
+    document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
+    // --- fin añadidos ---
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovText = document.getElementById('ovText');
+    const btn = document.getElementById('btn');
+    const W = 800, H = 800, CX = 400, CY = 420;
+    const RINGS = [90, 150, 210, 270];
+    const KEY = 'sala:orbita:best';
+    let best = Number(localStorage.getItem(KEY) || 0);
+    bestEl.textContent = best;
+
+    let state, player, obstacles, particles, score, running, last, spawnT;
+
+    function reset() {
+      state = 'ready';
+      player = { ring: 1, angle: -Math.PI/2, dir: 1, r: 14 };
+      obstacles = [];
+      particles = [];
+      score = 0;
+      spawnT = 0;
+      running = false;
+      scoreEl.textContent = '0';
+      overlay.hidden = false;
+      ovTitle.textContent = 'Órbita';
+      ovText.textContent = 'Salta entre anillos y evita las púas. Cada pasada suma.';
+      btn.textContent = 'Jugar';
+      draw(0);
+    }
+
+    function start() {
+      reset();
+      state = 'play';
+      running = true;
+      overlay.hidden = true;
+      if(window.SFX){window.SFX.initAudio(); window.SFX.start();}
+      last = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      running = false;
+      state = 'over';
+      if (score > best) { best = score; localStorage.setItem(KEY, String(best)); bestEl.textContent = best; }
+      ovTitle.textContent = 'Choque';
+      ovText.textContent = 'Has conseguido ' + score + (score === 1 ? ' punto.' : ' puntos.') + ' Salta en el momento justo.';
+      btn.textContent = 'Otra vez';
+      overlay.hidden = false;
+      if(window.SFX) window.SFX.lose();
+    }
+
+    function spawnObstacle() {
+      const ring = Math.floor(Math.random() * RINGS.length);
+      const base = Math.random() * Math.PI * 2;
+      const pAngle = player.angle;
+      const minDist = 0.7;
+      let a = base;
+      if (ring === player.ring) {
+        const diff = Math.atan2(Math.sin(a - pAngle), Math.cos(a - pAngle));
+        if (Math.abs(diff) < minDist) a = pAngle + (diff >= 0 ? minDist : -minDist) + (Math.random()*0.6);
+      }
+      obstacles.push({ ring, angle: a, size: 16, passed: false });
+    }
+
+    function burst(x,y,color,count=14){
+      for(let i=0;i<count;i++){
+        const a=Math.random()*Math.PI*2; const v=1+Math.random()*3;
+        particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color,r:2+Math.random()*3});
+      }
+    }
+
+    function switchRing() {
+      if (state !== 'play') { start(); return; }
+      const next = player.ring + player.dir;
+      if (next < 0 || next >= RINGS.length) {
+        player.dir *= -1;
+        player.ring += player.dir;
+      } else {
+        player.ring = next;
+      }
+      if (player.ring === 0) player.dir = 1;
+      if (player.ring === RINGS.length - 1) player.dir = -1;
+      const r = RINGS[player.ring];
+      burst(CX + Math.cos(player.angle)*r, CY + Math.sin(player.angle)*r, '#ffb27a', 8);
+      if(window.SFX) window.SFX.jump();
+    }
+
+    function update(dt) {
+      if (state !== 'play') return;
+      const speed = (1.25 + Math.min(score, 40) * 0.018);
+      player.angle += speed * dt * (player.ring % 2 === 0 ? 1 : -1);
+
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        spawnObstacle();
+        if (score > 8 && Math.random() > 0.45) spawnObstacle();
+        spawnT = Math.max(0.55, 1.35 - score * 0.02);
+      }
+
+      const pr = RINGS[player.ring];
+      const px = CX + Math.cos(player.angle) * pr;
+      const py = CY + Math.sin(player.angle) * pr;
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        const or = RINGS[o.ring];
+        const ox = CX + Math.cos(o.angle) * or;
+        const oy = CY + Math.sin(o.angle) * or;
+        const dx = px - ox, dy = py - oy;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < player.r + o.size * 0.7) {
+          burst(px, py, '#ff4d8d', 24);
+          burst(ox, oy, '#ffffff', 10);
+          if(window.SFX) window.SFX.hit();
+          draw(0);
+          gameOver();
+          return;
+        }
+        if (!o.passed && o.ring === player.ring) {
+          let diff = Math.atan2(Math.sin(player.angle - o.angle), Math.cos(player.angle - o.angle));
+          const dir = (player.ring % 2 === 0 ? 1 : -1);
+          if (diff * dir > 0 && Math.abs(diff) < 0.25) {
+            o.passed = true;
+            score += 1;
+            scoreEl.textContent = score;
+            burst(ox, oy, '#35e0c8', 7);
+            if(window.SFX) window.SFX.point();
+          }
+        }
+        let behind = Math.atan2(Math.sin(player.angle - o.angle), Math.cos(player.angle - o.angle));
+        const dir = (player.ring % 2 === 0 ? 1 : -1);
+        if (behind * dir > 2.4) obstacles.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt*1.8;
+        if (p.life <= 0) particles.splice(i,1);
+      }
+    }
+
+    function draw(ts) {
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#090714';
+      ctx.fillRect(0,0,W,H);
+
+      RINGS.forEach((r, i) => {
+        ctx.beginPath();
+        ctx.arc(CX, CY, r, 0, Math.PI*2);
+        ctx.strokeStyle = i === player.ring ? 'rgba(255,138,61,0.45)' : 'rgba(183,177,218,0.16)';
+        ctx.lineWidth = i === player.ring ? 2.5 : 1.5;
+        ctx.stroke();
+      });
+
+      ctx.beginPath();
+      ctx.arc(CX, CY, 30, 0, Math.PI*2);
+      ctx.fillStyle = '#ff8a3d';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(CX, CY, 11, 0, Math.PI*2);
+      ctx.fillStyle = '#090714';
+      ctx.fill();
+
+      obstacles.forEach(o => {
+        const r = RINGS[o.ring];
+        const x = CX + Math.cos(o.angle) * r;
+        const y = CY + Math.sin(o.angle) * r;
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(o.angle + Math.PI/2);
+        ctx.fillStyle = '#f4f2ff';
+        ctx.beginPath();
+        ctx.moveTo(0, -o.size);
+        ctx.lineTo(o.size*0.85, o.size*0.8);
+        ctx.lineTo(-o.size*0.85, o.size*0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff4d8d';
+        ctx.fillRect(-4, -2, 8, 8);
+        ctx.restore();
+      });
+
+      const pr = RINGS[player.ring];
+      const px = CX + Math.cos(player.angle) * pr;
+      const py = CY + Math.sin(player.angle) * pr;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, player.r + 5, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(53,224,200,0.18)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px, py, player.r, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI*2);
+      ctx.fillStyle = '#090714';
+      ctx.fill();
+      ctx.restore();
+
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.fillStyle = 'rgba(183,177,218,0.75)';
+      ctx.font = '500 18px "Chakra Petch", sans-serif';
+      ctx.fillText('salta al siguiente anillo', 28, 768);
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = Math.min(0.033, (ts - last) / 1000);
+      last = ts;
+      update(dt);
+      draw(ts);
+      if (running) requestAnimationFrame(loop);
+    }
+
+    function onAction(e) {
+      if (e) e.preventDefault();
+      switchRing();
+    }
+
+    btn.addEventListener('click', (e) => { e.preventDefault(); start(); });
+    canvas.addEventListener('pointerdown', onAction);
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (overlay.hidden) { e.preventDefault(); switchRing(); }
+        else { e.preventDefault(); start(); }
+      }
+    });
+
+    reset();
+  })();
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,347 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cazaburbujas | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8f06a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%230a0914'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0914;--panel:#16132a;--panel-2:#1d1938;--line:#2a2648;--ink:#f4f2ff;--muted:#b7b1da;--pink:#c8f06a;--cyan:#35e0c8;--yellow:#ffd166;--font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Chakra Petch","DM Sans",system-ui,sans-serif;}
+    *{box-sizing:border-box}
+    html{color-scheme:dark}
+    body{margin:0;min-height:100svh;font-family:var(--font);color:var(--ink);background-color:var(--bg);
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M44 0H0V44' fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");}
+    :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    button{font-family:inherit}
+    .shell,.game{width:min(560px,100% - 2rem);margin:0 auto;padding:1rem 0 2rem;display:flex;flex-direction:column;gap:1rem;min-height:100svh}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .back{display:inline-flex;align-items:center;gap:.55rem;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:700;min-height:44px;font-family:var(--display);letter-spacing:.02em;padding:.6rem 1rem;border:2px solid #343055;background:transparent;transition:color .2s,border-color .2s,transform .2s}
+    .back:hover{color:var(--ink);border-color:var(--pink);transform:translateX(-2px)}
+    .back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    h1{margin:0;display:flex;align-items:center;gap:.7rem;font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:.02em}
+    .title-dot{width:10px;height:10px;background:var(--pink);display:inline-block;flex:0 0 auto}
+    .right{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .mute,.fullscreen-btn{width:44px;height:44px;font-size:.78rem;font-family:var(--display);font-weight:700;color:var(--muted);cursor:pointer;background:transparent;border:2px solid #343055;display:inline-flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+    .mute:hover,.fullscreen-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+    .fullscreen-btn{font-size:1rem}
+    .hud,.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .hud__box,.stat{padding:.75rem 1rem;background:var(--panel);border:2px solid var(--line)}
+    .hud__label,.stat span{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.2rem;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .hud__box strong,.stat strong{display:inline-block;font-family:var(--display);font-size:1.7rem;line-height:1;letter-spacing:-.02em}
+    .cabinet{padding:10px;background:#1a1733;border:3px solid #332d5c}
+    .stage{position:relative;overflow:hidden;background:#090714}
+    .stage::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='2' fill='%23000000' fill-opacity='0.14'/%3E%3C/svg%3E");pointer-events:none;z-index:2}
+    canvas{display:block;width:100%;height:auto;touch-action:none}
+    .overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:2rem;background:rgba(10,9,20,.84)}
+    .overlay[hidden]{display:none !important}
+    .overlay h2,.overlay__title{margin:0;font-family:var(--display);font-size:clamp(2rem,6vw,3.2rem);line-height:.92;letter-spacing:-.02em}
+    .overlay p,.overlay__text{margin:0;color:#d8d2ef;max-width:32ch;line-height:1.6}
+    .btn{padding:.9rem 1.8rem;font:700 1rem var(--display);color:#140810;cursor:pointer;border:0;background:var(--pink);letter-spacing:.02em;min-height:52px;transition:transform .2s,background-color .2s}
+    .btn:hover{transform:translateY(-2px);background:#ff6aa0}
+    .hint{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6;text-align:center}
+    .touch{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1rem}
+    .touch__btn{min-height:56px;border:2px solid #3a3560;background:var(--panel);color:var(--ink);font:700 1.1rem var(--display);cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+    .touch__btn:active,.touch__btn.is-down{background:#25224a;border-color:var(--cyan)}
+    .touch__btn--fire{background:#2a1830;border-color:var(--pink);color:#ffd6e6}
+    .shell:fullscreen,.shell:-webkit-full-screen,.game:fullscreen,.game:-webkit-full-screen{max-width:100%;width:100%;min-height:100svh;padding:1rem;background:var(--bg);overflow:auto;justify-content:center}
+    .shell:fullscreen .cabinet,.shell:-webkit-full-screen .cabinet,.game:fullscreen .cabinet,.game:-webkit-full-screen .cabinet{flex:1;display:flex;flex-direction:column}
+    .shell:fullscreen .stage,.shell:-webkit-full-screen .stage,.game:fullscreen .stage,.game:-webkit-full-screen .stage{flex:1;display:flex}
+    .shell:fullscreen canvas,.shell:-webkit-full-screen canvas,.game:fullscreen canvas,.game:-webkit-full-screen canvas{width:100%;height:auto;max-height:calc(100svh - 220px);object-fit:contain;margin:auto}
+    
+
+    .overlay__eyebrow{margin:0;font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+    .hud__val{display:inline-block}
+    @media (max-width:560px){.hud,.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+  </style>
+</head>
+ <body>
+  <main class="shell">
+    <div class="top">
+      <a class="back" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver al portal</a>
+      <div class="right">
+        <h1><span class="title-dot" aria-hidden="true"></span>Cazaburbujas</h1>
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="hud__label">Puntos</span><strong id="score" class="hud__val">0</strong></div>
+      <div class="stat"><span class="hud__label">Tiempo</span><strong id="time" class="hud__val">45</strong></div>
+      <div class="stat"><span class="hud__label">Récord</span><strong id="best" class="hud__val">0</strong></div>
+    </div>
+
+    <div class="cabinet"><div class="stage" id="stage">
+      <canvas id="c" width="800" height="1000" aria-label="Juego Cazaburbujas" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <p class="overlay__eyebrow">Revienta y encadena</p>
+        <h2 id="ovTitle">Cazaburbujas</h2>
+        <p id="ovText">Toca burbujas del mismo color para hacer cadenas. Tienes 45 segundos.</p>
+        <button class="btn" id="btn" type="button">Jugar</button>
+      </div>
+    </div></div>
+
+    <p class="hint">Toca o haz clic en un grupo de dos o más burbujas del mismo color. F para pantalla completa.</p>
+
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+<script>
+  (() => {
+    // --- sonido + pantalla completa (añadido) ---
+    var _muteBtn = document.getElementById('mute');
+    function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
+    var _fsBtn = document.getElementById('fullscreen-btn');
+    var _shell = document.querySelector('.shell');
+    function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
+    if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
+    document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
+    // --- fin añadidos ---
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovText = document.getElementById('ovText');
+    const btn = document.getElementById('btn');
+
+    const COLS = 8, ROWS = 10, R = 42;
+    const W = 800, H = 1000;
+    const COLORS = ['#c8f06a','#ff6fa3','#7ad6ff','#ffd166','#b89cff'];
+    const KEY = 'sala:burbujas:best';
+    let best = Number(localStorage.getItem(KEY) || 0);
+    bestEl.textContent = best;
+
+    let grid, score, timeLeft, running, last, timerAcc, particles;
+
+    function makeBubble(color) {
+      return { color: color ?? COLORS[Math.floor(Math.random()*COLORS.length)], pop:0, yOff:0 };
+    }
+
+    function reset() {
+      grid = Array.from({length: ROWS}, () => Array.from({length: COLS}, () => makeBubble()));
+      score = 0; timeLeft = 45; running = false; particles=[]; timerAcc=0;
+      scoreEl.textContent = '0'; timeEl.textContent = '45';
+      overlay.hidden = false;
+      ovTitle.textContent = 'Cazaburbujas';
+      ovText.textContent = 'Toca burbujas del mismo color para hacer cadenas. Tienes 45 segundos.';
+      btn.textContent = 'Jugar';
+      draw();
+    }
+
+    function start() {
+      reset();
+      running = true;
+      overlay.hidden = true;
+      if(window.SFX){window.SFX.initAudio(); window.SFX.start();}
+      last = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function cellPos(r,c) {
+      const gridW = COLS * R * 2;
+      const startX = (W - gridW) / 2 + R;
+      const startY = 150;
+      return { x: startX + c * R*2, y: startY + r * R*2 };
+    }
+
+    function drawBubble(x,y,b,alpha=1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y + (b.yOff||0), R-6, 0, Math.PI*2);
+      ctx.fillStyle = b.color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x-11, y-12 + (b.yOff||0), 8, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = '#090714';
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = '#120f22';
+      ctx.fillRect(28, 110, W-56, H-150);
+
+      for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+        const b = grid[r][c];
+        if (!b) continue;
+        const p = cellPos(r,c);
+        const a = b.pop > 0 ? Math.max(0, 1 - b.pop*3) : 1;
+        const scale = b.pop > 0 ? 1 + b.pop*0.8 : 1;
+        if (a <= 0) continue;
+        ctx.save();
+        ctx.translate(p.x, p.y + (b.yOff||0));
+        ctx.scale(scale, scale);
+        ctx.translate(-p.x, -(p.y + (b.yOff||0)));
+        drawBubble(p.x,p.y,b,a);
+        ctx.restore();
+      }
+
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0,p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.fillStyle = 'rgba(183,177,218,0.65)';
+      ctx.font = '500 18px "Chakra Petch", sans-serif';
+      ctx.fillText('cadena de 2 o más', 40, 970);
+    }
+
+    function neighbors(r,c) {
+      const out = [];
+      if (r>0) out.push([r-1,c]);
+      if (r<ROWS-1) out.push([r+1,c]);
+      if (c>0) out.push([r,c-1]);
+      if (c<COLS-1) out.push([r,c+1]);
+      return out;
+    }
+
+    function flood(r,c,color,seen) {
+      const key = r+','+c;
+      if (seen.has(key)) return [];
+      if (r<0||r>=ROWS||c<0||c>=COLS) return [];
+      const b = grid[r][c];
+      if (!b || b.color !== color || b.pop>0) return [];
+      seen.add(key);
+      let list = [[r,c]];
+      neighbors(r,c).forEach(([nr,nc]) => { list = list.concat(flood(nr,nc,color,seen)); });
+      return list;
+    }
+
+    function popGroup(group) {
+      const color = grid[group[0][0]][group[0][1]].color;
+      if(window.SFX) { if(group.length>=5) window.SFX.explosion(); else window.SFX.pickup(); }
+      group.forEach(([r,c]) => {
+        const b = grid[r][c];
+        if (!b) return;
+        b.pop = 0.01;
+        const p = cellPos(r,c);
+        for(let i=0;i<6;i++){
+          const a=Math.random()*Math.PI*2; const v=1+Math.random()*3.5;
+          particles.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color,r:2+Math.random()*4});
+        }
+      });
+      const gained = group.length * group.length;
+      score += gained;
+      scoreEl.textContent = score;
+    }
+
+    function settle() {
+      for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+        if (grid[r][c] && grid[r][c].pop >= 0.34) grid[r][c] = null;
+      }
+      for (let c=0;c<COLS;c++) {
+        let write = ROWS-1;
+        for (let r=ROWS-1;r>=0;r--) {
+          if (grid[r][c]) {
+            const b = grid[r][c];
+            if (write !== r) {
+              grid[write][c] = b;
+              b.yOff = (r-write)*-20;
+              grid[r][c] = null;
+            }
+            write--;
+          }
+        }
+        for (let r=write;r>=0;r--) {
+          const b = makeBubble();
+          b.yOff = -(write+2)*28;
+          grid[r][c] = b;
+        }
+      }
+    }
+
+    function handlePick(clientX, clientY) {
+      if (!running) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) * (W / rect.width);
+      const y = (clientY - rect.top) * (H / rect.height);
+      let bestD = Infinity, pick = null;
+      for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+        const b = grid[r][c];
+        if (!b || b.pop>0) continue;
+        const p = cellPos(r,c);
+        const d = Math.hypot(x-p.x, y-p.y);
+        if (d < R-4 && d < bestD) { bestD = d; pick = [r,c]; }
+      }
+      if (!pick) return;
+      const b = grid[pick[0]][pick[1]];
+      const group = flood(pick[0], pick[1], b.color, new Set());
+      if (group.length >= 2) popGroup(group);
+    }
+
+    function endGame() {
+      running = false;
+      if (score > best) { best = score; localStorage.setItem(KEY, String(best)); bestEl.textContent = best; }
+      ovTitle.textContent = 'Tiempo';
+      ovText.textContent = 'Has hecho ' + score + ' puntos. Las cadenas grandes valen mucho más.';
+      btn.textContent = 'Jugar otra vez';
+      overlay.hidden = false;
+      if(window.SFX) window.SFX.lose();
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = Math.min(0.033, (ts-last)/1000);
+      last = ts;
+      timerAcc += dt;
+      if (timerAcc >= 1) {
+        timerAcc -= 1;
+        timeLeft -= 1;
+        timeEl.textContent = String(Math.max(0,timeLeft));
+        if (timeLeft <= 0) { draw(); endGame(); return; }
+      }
+
+      let popping = false;
+      for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+        const b = grid[r][c];
+        if (!b) continue;
+        if (b.pop > 0) { b.pop += dt; popping = true; }
+        if (b.yOff) { b.yOff *= 0.82; if (Math.abs(b.yOff) < 0.5) b.yOff = 0; }
+      }
+      if (popping) {
+        let done = true;
+        for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) { const b=grid[r][c]; if (b && b.pop>0 && b.pop<0.34) done=false; }
+        if (done) settle();
+      }
+
+      for (let i=particles.length-1;i>=0;i--) {
+        const p=particles[i];
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.06; p.life-=dt*1.7;
+        if (p.life<=0) particles.splice(i,1);
+      }
+
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); handlePick(e.clientX, e.clientY); });
+    btn.addEventListener('click', (e) => { e.preventDefault(); start(); });
+    document.addEventListener('keydown', (e) => {
+      if ((e.code === 'Enter' || e.code === 'Space') && !running) { e.preventDefault(); start(); }
+    });
+
+    reset();
+  })();
+  </script>
+</body>
+</html>
+
+

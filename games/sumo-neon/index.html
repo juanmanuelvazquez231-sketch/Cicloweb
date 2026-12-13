@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sumo Neon | Sala de Juegos</title>
+  <meta name="description" content="Duelo local para dos jugadores: empuja a tu rival fuera de la plataforma que se encoge. Mejoras, dash y caos neón.">
+  <meta name="theme-color" content="#0a0914">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../_shared/arcade.css">
+  <style>
+    :root { --w: 1040px; --n: 3; }
+    .stage { aspect-ratio: 16 / 10; }
+    @media (max-width: 760px) { .stage { aspect-ratio: 4 / 5; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver al portal</a>
+        <h1><span class="title-dot title-dot--yellow" aria-hidden="true"></span>Sumo Neon</h1>
+      </div>
+      <div class="right">
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Jugador 1</span><strong id="p1-score">0</strong></div>
+      <div class="stat"><span>Ronda</span><strong id="round">1</strong></div>
+      <div class="stat"><span>Jugador 2</span><strong id="p2-score">0</strong></div>
+    </div>
+
+    <div class="cabinet"><div class="stage">
+      <canvas id="game" width="960" height="600" aria-label="Arena circular de Sumo Neon para dos jugadores" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <p class="overlay__eyebrow">Arena local 1 contra 1</p>
+        <h2 id="ov-title">Sumo Neon</h2>
+        <p id="ov-text">Empuja a tu rival fuera de la plataforma. El borde se cierra, aparecen mejoras y el primer jugador que gane tres rondas se lleva la partida.</p>
+        <div class="overlay__keys">
+          <span class="overlay__key"><b>P1</b> WASD + Espacio</span>
+          <span class="overlay__key"><b>P2</b> Flechas + Enter</span>
+        </div>
+        <button class="btn btn--yellow" id="start-btn" type="button">Jugar</button>
+      </div>
+    </div></div>
+
+    <p class="hint">P1: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> y <kbd>Espacio</kbd> para el dash. P2: flechas y <kbd>Enter</kbd>. <kbd>P</kbd> pausa. <kbd>F</kbd> pantalla completa.</p>
+
+    <div class="touch" aria-label="Controles táctiles para dos jugadores">
+      <div class="touch__side">
+        <div class="touch__row">
+          <button class="touch__btn" type="button" data-p="1" data-k="up" aria-label="Jugador 1 arriba">W</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn" type="button" data-p="1" data-k="left" aria-label="Jugador 1 izquierda">A</button>
+          <button class="touch__btn" type="button" data-p="1" data-k="down" aria-label="Jugador 1 abajo">S</button>
+          <button class="touch__btn" type="button" data-p="1" data-k="right" aria-label="Jugador 1 derecha">D</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--fire" type="button" data-p="1" data-k="dash" aria-label="Jugador 1 dash">DASH</button>
+        </div>
+      </div>
+      <div class="touch__side">
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="up" aria-label="Jugador 2 arriba">ARRIBA</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="left" aria-label="Jugador 2 izquierda">IZQ</button>
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="down" aria-label="Jugador 2 abajo">ABAJO</button>
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="right" aria-label="Jugador 2 derecha">DER</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--fire touch__btn--p2" type="button" data-p="2" data-k="dash" aria-label="Jugador 2 dash">DASH</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var canvas = document.getElementById("game");
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var cx = W / 2, cy = H / 2;
+
+    var overlay = document.getElementById("overlay");
+    var ovTitle = document.getElementById("ov-title");
+    var ovText = document.getElementById("ov-text");
+    var startBtn = document.getElementById("start-btn");
+    var p1El = document.getElementById("p1-score");
+    var p2El = document.getElementById("p2-score");
+    var roundEl = document.getElementById("round");
+
+    var keys = Object.create(null);
+    var state = "menu";
+    var pausedFrom = "playing";
+
+    var p1, p2;
+    var pickups = [], particles = [], ripples = [];
+    var p1Wins = 0, p2Wins = 0, round = 1;
+    var WIN_ROUNDS = 3;
+    var arenaR = 252, roundTime = 0, pickupTimer = 3.5;
+    var countdown = 0, fallTimer = 0, roundResult = 0;
+    var shake = 0, time = 0;
+    var last = 0;
+
+    var COLORS = { p1: "#35e0c8", p1dark: "#0b3a36", p2: "#ff4d8d", p2dark: "#3d1024" };
+
+    /* deterministic star field for the background */
+    var stars = [];
+    (function () {
+      var seed = 11;
+      function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      for (var i = 0; i < 70; i++) {
+        stars.push({ x: rnd() * W, y: rnd() * H, s: rnd() < 0.8 ? 1 : 2, a: 0.12 + rnd() * 0.4 });
+      }
+    })();
+
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function dist2(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
+    function bump(el) { if (window.Arcade) window.Arcade.bump(el); }
+    function sfx(name) { if (window.SFX && typeof window.SFX[name] === "function") window.SFX[name](); }
+
+    function makePlayer(team) {
+      return {
+        team: team,
+        x: team === 1 ? cx - 118 : cx + 118,
+        y: cy,
+        vx: 0, vy: 0,
+        kx: 0, ky: 0,
+        r: 24,
+        mass: 1,
+        face: team === 1 ? 0 : Math.PI,
+        alive: true,
+        fall: 0,
+        dashCd: 0,
+        dashBase: 1.35,
+        heavy: 0,
+        turbo: 0,
+        trail: []
+      };
+    }
+
+    function updateHud() {
+      p1El.textContent = String(p1Wins);
+      p2El.textContent = String(p2Wins);
+      roundEl.textContent = String(round);
+    }
+
+    function showMenu(title, text, label, accent) {
+      ovTitle.textContent = title;
+      ovText.textContent = text;
+      startBtn.textContent = label || "Jugar";
+      startBtn.className = "btn " + (accent || "btn--yellow");
+      overlay.hidden = false;
+    }
+
+    function resetRound() {
+      p1 = makePlayer(1);
+      p2 = makePlayer(2);
+      pickups = [];
+      particles = [];
+      ripples = [];
+      arenaR = 252;
+      roundTime = 0;
+      pickupTimer = 3.2;
+      fallTimer = 0;
+      roundResult = 0;
+      shake = 0;
+      countdown = 2.4;
+      state = "intro";
+      updateHud();
+      sfx("start");
+    }
+
+    function startGame() {
+      p1Wins = 0;
+      p2Wins = 0;
+      round = 1;
+      overlay.hidden = true;
+      startBtn.blur();
+      if (window.SFX) window.SFX.initAudio();
+      resetRound();
+    }
+
+    function endMatch() {
+      state = "over";
+      var winner = p1Wins > p2Wins ? 1 : 2;
+      if (winner === 1) sfx("power"); else sfx("lose");
+      showMenu(
+        winner === 1 ? "Gana el Jugador 1" : "Gana el Jugador 2",
+        "Rondas " + p1Wins + " - " + p2Wins + ". La arena pide revancha cuando quieras.",
+        "Revancha",
+        "btn--yellow"
+      );
+      startBtn.onclick = startGame;
+    }
+
+    function afterFall() {
+      if (p1Wins >= WIN_ROUNDS || p2Wins >= WIN_ROUNDS) { endMatch(); return; }
+      round += 1;
+      resetRound();
+    }
+
+    /* ---------- Input ---------- */
+    var P1_CODES = { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD", dash: "Space" };
+    var P2_CODES = { up: "ArrowUp", left: "ArrowLeft", down: "ArrowDown", right: "ArrowRight", dash: "Enter" };
+
+    function playerControls(player) {
+      var c = player === 1 ? P1_CODES : P2_CODES;
+      return {
+        x: (keys[c.right] ? 1 : 0) - (keys[c.left] ? 1 : 0),
+        y: (keys[c.down] ? 1 : 0) - (keys[c.up] ? 1 : 0),
+        dash: !!keys[c.dash]
+      };
+    }
+
+    /* ---------- Physics ---------- */
+    function updatePlayer(p, input, dt) {
+      if (!p.alive) return;
+      var ix = input.x, iy = input.y;
+      var mag = Math.sqrt(ix * ix + iy * iy);
+      if (mag > 0) {
+        ix /= mag;
+        iy /= mag;
+        p.face = Math.atan2(iy, ix);
+      }
+
+      var speed = 292 * (p.turbo > 0 ? 1.45 : 1);
+      var accel = 1650;
+      var dx = ix * speed - p.vx;
+      var dy = iy * speed - p.vy;
+      var dl = Math.sqrt(dx * dx + dy * dy);
+      var maxStep = accel * dt;
+      if (dl > maxStep) { dx = (dx / dl) * maxStep; dy = (dy / dl) * maxStep; }
+      p.vx += dx;
+      p.vy += dy;
+
+      p.x += (p.vx + p.kx) * dt;
+      p.y += (p.vy + p.ky) * dt;
+      var decay = Math.pow(0.06, dt);
+      p.kx *= decay;
+      p.ky *= decay;
+
+      if (Math.abs(p.kx) < 1) p.kx = 0;
+      if (Math.abs(p.ky) < 1) p.ky = 0;
+
+      if (p.dashCd > 0) p.dashCd -= dt;
+      if (p.heavy > 0) {
+        p.heavy -= dt;
+        if (p.heavy <= 0) { p.heavy = 0; p.mass = 1; }
+      }
+      if (p.turbo > 0) p.turbo -= dt;
+
+      p.trail.push({ x: p.x, y: p.y, life: 0.32 });
+      if (p.trail.length > 16) p.trail.shift();
+      for (var i = 0; i < p.trail.length; i++) p.trail[i].life -= dt;
+    }
+
+    function dash(p) {
+      if (!p.alive || state !== "playing") return;
+      if (p.dashCd > 0) return;
+      var power = 560;
+      p.kx += Math.cos(p.face) * power;
+      p.ky += Math.sin(p.face) * power;
+      p.dashCd = p.turbo > 0 ? p.dashBase * 0.62 : p.dashBase;
+      addRipple(p.x, p.y, 10, 54, COLORS[p.team === 1 ? "p1" : "p2"]);
+      addParticles(p.x - Math.cos(p.face) * 14, p.y - Math.sin(p.face) * 14, COLORS[p.team === 1 ? "p1" : "p2"], 10, 180);
+      sfx("jump");
+    }
+
+    function collidePlayers() {
+      if (!p1.alive || !p2.alive) return;
+      var dx = p2.x - p1.x, dy = p2.y - p1.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.001) { dx = 1; dy = 0; d = 1; }
+      var minD = p1.r + p2.r;
+      if (d >= minD) return;
+
+      var nx = dx / d, ny = dy / d;
+      var overlap = minD - d;
+      var total = p1.mass + p2.mass;
+      p1.x -= nx * overlap * (p2.mass / total);
+      p1.y -= ny * overlap * (p2.mass / total);
+      p2.x += nx * overlap * (p1.mass / total);
+      p2.y += ny * overlap * (p1.mass / total);
+
+      var rvx = (p2.vx + p2.kx) - (p1.vx + p1.kx);
+      var rvy = (p2.vy + p2.ky) - (p1.vy + p1.ky);
+      var rel = rvx * nx + rvy * ny;
+      if (rel >= 0) return;
+
+      var e = 1.22;
+      var j = (-(1 + e) * rel) / (1 / p1.mass + 1 / p2.mass);
+      p1.kx -= (j * nx) / p1.mass;
+      p1.ky -= (j * ny) / p1.mass;
+      p2.kx += (j * nx) / p2.mass;
+      p2.ky += (j * ny) / p2.mass;
+
+      if (Math.abs(rel) > 90) {
+        var mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        addParticles(mx, my, "#ffe6f0", 10, 240);
+        addRipple(mx, my, 8, 44, "#ffd166");
+        shake = Math.min(16, Math.abs(rel) * 0.03);
+        sfx("hit");
+      }
+    }
+
+    function checkFalls() {
+      var out1 = !p1.alive;
+      var out2 = !p2.alive;
+      var d1 = Math.sqrt(dist2(p1.x, p1.y, cx, cy));
+      var d2 = Math.sqrt(dist2(p2.x, p2.y, cx, cy));
+
+      if (!out1 && d1 > arenaR) { p1.alive = false; p1.fall = 0; out1 = true; }
+      if (!out2 && d2 > arenaR) { p2.alive = false; p2.fall = 0; out2 = true; }
+      if (!out1 && !out2) return;
+
+      if (out1 && out2) {
+        roundResult = 0;
+        addParticles(p1.x, p1.y, COLORS.p1, 20, 260);
+        addParticles(p2.x, p2.y, COLORS.p2, 20, 260);
+      } else if (out1) {
+        roundResult = 2;
+        p2Wins += 1;
+        bump(p2El);
+        addParticles(p1.x, p1.y, COLORS.p1, 26, 300);
+      } else {
+        roundResult = 1;
+        p1Wins += 1;
+        bump(p1El);
+        addParticles(p2.x, p2.y, COLORS.p2, 26, 300);
+      }
+      updateHud();
+      shake = 18;
+      sfx("explosion");
+      state = "falling";
+      fallTimer = 1.5;
+    }
+
+    /* ---------- Pickups ---------- */
+    function spawnPickup() {
+      var type = Math.random() < 0.5 ? "peso" : "turbo";
+      var angle = Math.random() * Math.PI * 2;
+      var radius = rand(30, Math.max(40, arenaR * 0.62));
+      pickups.push({
+        x: cx + Math.cos(angle) * radius,
+        y: cy + Math.sin(angle) * radius,
+        type: type,
+        life: 10,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function updatePickups(dt) {
+      pickupTimer -= dt;
+      if (pickupTimer <= 0) {
+        spawnPickup();
+        pickupTimer = rand(4.5, 7.5);
+      }
+      for (var i = pickups.length - 1; i >= 0; i--) {
+        var p = pickups[i];
+        p.life -= dt;
+        p.phase += dt;
+        if (p.life <= 0) { pickups.splice(i, 1); continue; }
+        var taker = null;
+        if (p1.alive && dist2(p.x, p.y, p1.x, p1.y) < (p1.r + 13) * (p1.r + 13)) taker = p1;
+        else if (p2.alive && dist2(p.x, p.y, p2.x, p2.y) < (p2.r + 13) * (p2.r + 13)) taker = p2;
+        if (!taker) continue;
+
+        if (p.type === "peso") {
+          taker.heavy = 6.5;
+          taker.mass = 1.85;
+        } else {
+          taker.turbo = 6;
+        }
+        addParticles(p.x, p.y, p.type === "peso" ? "#ffd166" : "#c8f06a", 16, 210);
+        addRipple(p.x, p.y, 8, 46, p.type === "peso" ? "#ffd166" : "#c8f06a");
+        sfx("pickup");
+        pickups.splice(i, 1);
+      }
+    }
+
+    /* ---------- FX ---------- */
+    function addParticles(x, y, color, count, speed) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var s = rand(speed * 0.3, speed);
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: rand(0.3, 0.9),
+          max: 0.9,
+          color: color,
+          size: rand(1.5, 4)
+        });
+      }
+    }
+
+    function addRipple(x, y, r0, r1, color) {
+      ripples.push({ x: x, y: y, r: r0, max: r1, life: 1, speed: r1 * 1.6, color: color });
+    }
+
+    function updateFx(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.pow(0.05, dt);
+        p.vy *= Math.pow(0.05, dt);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (var j = ripples.length - 1; j >= 0; j--) {
+        var r = ripples[j];
+        r.life -= dt * 1.7;
+        r.r += r.speed * dt;
+        if (r.life <= 0) ripples.splice(j, 1);
+      }
+    }
+
+    /* ---------- Round loop ---------- */
+    function update(dt) {
+      time += dt;
+      if (state === "intro") {
+        countdown -= dt;
+        if (countdown <= 0) {
+          state = "playing";
+          roundTime = 0;
+          sfx("blip");
+        }
+      } else if (state === "playing") {
+        roundTime += dt;
+        var shrinkFrom = 8;
+        if (roundTime > shrinkFrom) {
+          arenaR = Math.max(146, arenaR - 10.5 * dt);
+        }
+
+        updatePlayer(p1, playerControls(1), dt);
+        updatePlayer(p2, playerControls(2), dt);
+        if (playerControls(1).dash) dash(p1);
+        if (playerControls(2).dash) dash(p2);
+        collidePlayers();
+        updatePickups(dt);
+        checkFalls();
+      } else if (state === "falling") {
+        fallTimer -= dt;
+        if (!p1.alive) p1.fall += dt;
+        if (!p2.alive) p2.fall += dt;
+        if (fallTimer <= 0) afterFall();
+      }
+
+      updateFx(dt);
+      if (shake > 0) shake = Math.max(0, shake - dt * 42);
+    }
+
+    /* ---------- Drawing ---------- */
+    function drawBackground() {
+      ctx.fillStyle = "#090714";
+      ctx.fillRect(0, 0, W, H);
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        ctx.globalAlpha = s.a * (0.7 + Math.sin(time * 1.4 + i) * 0.3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(s.x, s.y, s.s, s.s);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawArenaFloor() {
+      var danger = arenaR < 200;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, arenaR, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = "#121027";
+      ctx.fillRect(cx - arenaR, cy - arenaR, arenaR * 2, arenaR * 2);
+
+      ctx.strokeStyle = "rgba(53,224,200,0.08)";
+      ctx.lineWidth = 1;
+      for (var r = 52; r < arenaR; r += 52) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(124,92,255,0.09)";
+      for (var a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * arenaR, cy + Math.sin(a) * arenaR);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = danger ? "rgba(255,107,94,0.35)" : "rgba(53,224,200,0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, arenaR + 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function drawArenaEdge() {
+      var pulse = 0.75 + Math.sin(time * 5) * 0.25;
+      var color = arenaR < 200 ? "#ff6b5e" : "#35e0c8";
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = arenaR < 200 ? pulse : 1;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, arenaR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(10,9,20,0.55)";
+      for (var a = 0; a < Math.PI * 2; a += Math.PI / 14) {
+        var px = cx + Math.cos(a) * (arenaR + 3);
+        var py = cy + Math.sin(a) * (arenaR + 3);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(a);
+        ctx.fillRect(0, -2, 14, 4);
+        ctx.restore();
+      }
+    }
+
+    function drawCenterMark() {
+      ctx.strokeStyle = "rgba(255,209,102,0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,209,102,0.16)";
+      ctx.fillRect(cx - 2, cy - 34, 4, 68);
+      ctx.fillRect(cx - 34, cy - 2, 68, 4);
+    }
+
+    function drawPickups() {
+      for (var i = 0; i < pickups.length; i++) {
+        var p = pickups[i];
+        var color = p.type === "peso" ? "#ffd166" : "#c8f06a";
+        var bob = Math.sin(p.phase * 3) * 3;
+        var blink = p.life < 2.2 && Math.floor(p.life * 8) % 2 === 0;
+        ctx.save();
+        ctx.globalAlpha = blink ? 0.4 : 1;
+        ctx.translate(p.x, p.y + bob);
+        ctx.rotate(Math.PI / 4 + p.phase * 0.7);
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = color;
+        ctx.fillRect(-11, -11, 22, 22);
+        ctx.fillStyle = "#0a0914";
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.restore();
+
+        ctx.globalAlpha = blink ? 0.4 : 1;
+        ctx.fillStyle = color;
+        ctx.font = "700 11px 'Chakra Petch', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(p.type === "peso" ? "P" : "T", p.x, p.y + bob + 4);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawRipples() {
+      for (var i = 0; i < ripples.length; i++) {
+        var r = ripples[i];
+        ctx.globalAlpha = Math.max(0, r.life) * 0.6;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPlayer(p) {
+      var color = p.team === 1 ? COLORS.p1 : COLORS.p2;
+      var dark = p.team === 1 ? COLORS.p1dark : COLORS.p2dark;
+
+      if (!p.alive) {
+        var k = clamp(1 - p.fall * 1.5, 0, 1);
+        if (k <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = k;
+        ctx.translate(p.x, p.y + p.fall * 40);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * k, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.globalAlpha = 1;
+        return;
+      }
+
+      for (var i = 0; i < p.trail.length; i++) {
+        var t = p.trail[i];
+        var tk = clamp(t.life / 0.32, 0, 1);
+        ctx.globalAlpha = tk * 0.3;
+        ctx.fillStyle = color;
+        var ts = p.r * 0.5 * tk;
+        ctx.fillRect(t.x - ts / 2, t.y - ts / 2, ts, ts);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      if (p.heavy > 0) {
+        ctx.strokeStyle = "rgba(255,209,102,0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r + 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (p.turbo > 0) {
+        ctx.strokeStyle = "rgba(200,240,106,0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r + 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(p.face);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(p.r + 9, 0);
+      ctx.lineTo(p.r + 2, -6);
+      ctx.lineTo(p.r + 2, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      var ready = p.dashCd <= 0;
+      ctx.strokeStyle = ready ? color : "rgba(183,177,218,0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      var progress = ready ? 1 : 1 - p.dashCd / (p.turbo > 0 ? p.dashBase * 0.62 : p.dashBase);
+      ctx.arc(p.x, p.y, p.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 11px 'Chakra Petch', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(p.team === 1 ? "J1" : "J2", p.x, p.y - p.r - 12);
+    }
+
+    function drawParticles() {
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        var k = clamp(p.life / p.max, 0, 1);
+        ctx.globalAlpha = k;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawBanner(title, sub, color) {
+      ctx.textAlign = "center";
+      var w = 360, h = 132;
+      ctx.fillStyle = "rgba(10,9,20,0.82)";
+      ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.strokeStyle = color || "rgba(255,209,102,0.6)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.fillStyle = "#f4f2ff";
+      ctx.font = "700 52px 'Chakra Petch', sans-serif";
+      ctx.fillText(title, cx, cy + 6);
+      if (sub) {
+        ctx.fillStyle = "#c9c3e6";
+        ctx.font = "500 15px 'DM Sans', sans-serif";
+        ctx.fillText(sub, cx, cy + 38);
+      }
+    }
+
+    function draw() {
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      drawBackground();
+      drawArenaFloor();
+      drawCenterMark();
+      drawPickups();
+      drawPlayer(p1);
+      drawPlayer(p2);
+      drawRipples();
+      drawParticles();
+      drawArenaEdge();
+
+      if (state === "intro") {
+        var n = Math.max(1, Math.ceil(countdown));
+        drawBanner(String(n), "RONDA " + round, "rgba(53,224,200,0.6)");
+      } else if (state === "falling") {
+        drawBanner("K.O.", roundResult === 0 ? "Empate: se repite la ronda" : "Punto para el Jugador " + roundResult, "rgba(255,107,94,0.7)");
+      } else if (state === "paused") {
+        drawBanner("Pausa", "Pulsa continuar", "rgba(255,209,102,0.6)");
+      }
+      ctx.restore();
+    }
+
+    /* ---------- Frame ---------- */
+    function frame(now) {
+      var dt = Math.min(0.033, (now - last) / 1000 || 0);
+      last = now;
+      if (state !== "menu" && state !== "over" && state !== "paused") update(dt);
+      else time += dt;
+      draw();
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- Controls ---------- */
+    function togglePause() {
+      if (state === "paused") {
+        overlay.hidden = true;
+        startBtn.blur();
+        state = pausedFrom;
+        startBtn.onclick = startGame;
+        sfx("blip");
+        return;
+      }
+      if (state !== "playing" && state !== "intro") return;
+      pausedFrom = state;
+      state = "paused";
+      showMenu("Pausa", "La arena está en pausa. Pulsa continuar para volver al duelo.", "Continuar", "btn--teal");
+      startBtn.onclick = togglePause;
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].indexOf(e.code) >= 0) e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "KeyP") { togglePause(); return; }
+      keys[e.code] = true;
+    });
+
+    window.addEventListener("keyup", function (e) {
+      keys[e.code] = false;
+    });
+
+    startBtn.onclick = startGame;
+
+    document.querySelectorAll(".touch__btn").forEach(function (btn) {
+      var player = btn.getAttribute("data-p");
+      var action = btn.getAttribute("data-k");
+      var codes = player === "1" ? P1_CODES : P2_CODES;
+      var down = false;
+      function press(e) {
+        e.preventDefault();
+        down = true;
+        btn.classList.add("is-down");
+        keys[codes[action]] = true;
+      }
+      function release(e) {
+        if (!down) return;
+        if (e) e.preventDefault();
+        down = false;
+        btn.classList.remove("is-down");
+        keys[codes[action]] = false;
+      }
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+
+    /* idle arena behind the menu */
+    p1 = makePlayer(1);
+    p2 = makePlayer(2);
+    updateHud();
+    last = performance.now();
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

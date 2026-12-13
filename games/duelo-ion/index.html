@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Duelo Ion | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../_shared/arcade.css">
+  <style>
+    :root { --w: 1040px; --n: 3; }
+    .stage { aspect-ratio: 16 / 10; }
+    @media (max-width: 760px) { .stage { aspect-ratio: 4 / 5; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver al portal</a>
+        <h1><span class="title-dot title-dot--teal" aria-hidden="true"></span>Duelo Ion</h1>
+      </div>
+      <div class="right">
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
+        <button class="mute" id="mute" type="button" aria-label="Silenciar o activar el sonido" aria-pressed="false">SON</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Jugador 1</span><strong id="p1-score">0</strong></div>
+      <div class="stat"><span>Ronda</span><strong id="round">1</strong></div>
+      <div class="stat"><span>Jugador 2</span><strong id="p2-score">0</strong></div>
+    </div>
+
+    <div class="cabinet"><div class="stage">
+      <canvas id="game" width="960" height="600" aria-label="Arena de Duelo Ion para dos jugadores" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <p class="overlay__eyebrow">Arena 1 contra 1</p>
+        <h2 id="ov-title">Duelo Ion</h2>
+        <p id="ov-text">Dos naves, una arena y balas que rebotan. Esquiva, recoge mejoras y llega antes a cinco rondas.</p>
+        <div class="overlay__keys">
+          <span class="overlay__key"><b>P1</b> WASD + Espacio</span>
+          <span class="overlay__key"><b>P2</b> Flechas + Enter</span>
+        </div>
+        <button class="btn btn--teal" id="start-btn" type="button">Jugar</button>
+      </div>
+    </div></div>
+
+    <p class="hint">P1: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> y <kbd>Espacio</kbd>. P2: flechas y <kbd>Enter</kbd>. <kbd>P</kbd> pausa. <kbd>F</kbd> pantalla completa.</p>
+
+    <div class="touch" aria-label="Controles táctiles para dos jugadores">
+      <div class="touch__side">
+        <div class="touch__row">
+          <button class="touch__btn" type="button" data-p="1" data-k="up" aria-label="Jugador 1 arriba">W</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn" type="button" data-p="1" data-k="left" aria-label="Jugador 1 izquierda">A</button>
+          <button class="touch__btn" type="button" data-p="1" data-k="down" aria-label="Jugador 1 abajo">S</button>
+          <button class="touch__btn" type="button" data-p="1" data-k="right" aria-label="Jugador 1 derecha">D</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--fire" type="button" data-p="1" data-k="fire" aria-label="Jugador 1 disparar">DISPARO</button>
+        </div>
+      </div>
+      <div class="touch__side">
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="up" aria-label="Jugador 2 arriba">ARRIBA</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="left" aria-label="Jugador 2 izquierda">IZQ</button>
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="down" aria-label="Jugador 2 abajo">ABAJO</button>
+          <button class="touch__btn touch__btn--p2" type="button" data-p="2" data-k="right" aria-label="Jugador 2 derecha">DER</button>
+        </div>
+        <div class="touch__row">
+          <button class="touch__btn touch__btn--fire touch__btn--p2" type="button" data-p="2" data-k="fire" aria-label="Jugador 2 disparar">ENTER</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var canvas = document.getElementById("game");
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var overlay = document.getElementById("overlay");
+    var ovTitle = document.getElementById("ov-title");
+    var ovText = document.getElementById("ov-text");
+    var startBtn = document.getElementById("start-btn");
+    var p1El = document.getElementById("p1-score");
+    var p2El = document.getElementById("p2-score");
+    var roundEl = document.getElementById("round");
+
+    var keys = Object.create(null);
+    var state = "menu";
+    var p1, p2, bullets, particles, pickups, obstacles;
+    var p1Score = 0, p2Score = 0, round = 1, roundIntro = 0;
+    var last = 0, shake = 0, pickupTimer = 0;
+    var WIN_SCORE = 5;
+
+    var obstaclesBase = [
+      { x: W / 2 - 70, y: H / 2 - 14, w: 140, h: 28 },
+      { x: W / 2 - 14, y: H / 2 - 92, w: 28, h: 60 },
+      { x: W / 2 - 14, y: H / 2 + 32, w: 28, h: 60 }
+    ];
+
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function dist2(a, b, c, d) { var x = a - c, y = b - d; return x * x + y * y; }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function makeShip(team) {
+      return {
+        team: team,
+        x: team === 1 ? 120 : W - 120,
+        y: H / 2,
+        vx: 0, vy: 0,
+        angle: team === 1 ? 0 : Math.PI,
+        hp: 3,
+        cooldown: 0,
+        invuln: 1.4,
+        rapid: 0,
+        shield: 0,
+        trail: []
+      };
+    }
+
+    function resetRound() {
+      p1 = makeShip(1);
+      p2 = makeShip(2);
+      bullets = [];
+      particles = [];
+      pickups = [];
+      obstacles = obstaclesBase.map(function (o) { return { x: o.x, y: o.y, w: o.w, h: o.h }; });
+      pickupTimer = 3.2;
+      roundIntro = 1.5;
+      if (window.SFX) window.SFX.start();
+    }
+
+    function resetGame() {
+      p1Score = 0;
+      p2Score = 0;
+      round = 1;
+      updateHud();
+      resetRound();
+    }
+
+    function updateHud() {
+      p1El.textContent = String(p1Score);
+      p2El.textContent = String(p2Score);
+      roundEl.textContent = String(round);
+    }
+
+    function bump(el) { if (window.Arcade) window.Arcade.bump(el); }
+
+    function startGame() {
+      resetGame();
+      state = "playing";
+      overlay.hidden = true;
+      startBtn.blur();
+      last = performance.now();
+      if (window.SFX) { window.SFX.initAudio(); window.SFX.start(); }
+      requestAnimationFrame(loop);
+    }
+
+    function showMenu(title, text, label) {
+      ovTitle.textContent = title;
+      ovText.textContent = text;
+      startBtn.textContent = label || "Jugar";
+      overlay.hidden = false;
+    }
+
+    function endMatch(winner) {
+      state = "over";
+      if (window.SFX) winner === 1 ? window.SFX.power() : window.SFX.lose();
+      showMenu(
+        winner === 1 ? "Gana el Jugador 1" : "Gana el Jugador 2",
+        "Marcador final " + p1Score + " - " + p2Score + ". Pulsa jugar para la revancha.",
+        "Revancha"
+      );
+      startBtn.onclick = function () { startBtn.onclick = null; startGame(); };
+    }
+
+    function nextRound() {
+      round += 1;
+      updateHud();
+      resetRound();
+    }
+
+    function fire(ship) {
+      if (ship.cooldown > 0 || state !== "playing") return;
+      var speed = 660;
+      var spread = ship.rapid > 0 ? 0.045 : 0;
+      var angles = ship.rapid > 0 ? [-spread, 0, spread] : [0];
+      for (var i = 0; i < angles.length; i++) {
+        var a = ship.angle + angles[i];
+        bullets.push({
+          x: ship.x + Math.cos(a) * 18,
+          y: ship.y + Math.sin(a) * 18,
+          vx: Math.cos(a) * speed + ship.vx * 0.18,
+          vy: Math.sin(a) * speed + ship.vy * 0.18,
+          team: ship.team,
+          life: 2.6,
+          bounces: 2,
+          r: 3.2
+        });
+      }
+      ship.cooldown = ship.rapid > 0 ? 0.13 : 0.3;
+      ship.vx -= Math.cos(ship.angle) * 36;
+      ship.vy -= Math.sin(ship.angle) * 36;
+      if (window.SFX) window.SFX.shoot();
+    }
+
+    function addParticles(x, y, color, count, speed) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var s = rand(speed * 0.25, speed);
+        particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.25, 0.8), max: 0.8, color: color, size: rand(1.5, 4) });
+      }
+    }
+
+    function addPickup() {
+      var types = ["rapid", "shield", "heal"];
+      var type = types[(Math.random() * types.length) | 0];
+      var x, y, tries = 0;
+      do {
+        x = rand(80, W - 80);
+        y = rand(80, H - 80);
+        tries++;
+      } while (hitsObstacle(x, y, 18) && tries < 30);
+      pickups.push({ x: x, y: y, type: type, life: 10, phase: 0 });
+    }
+
+    function hitsObstacle(x, y, r) {
+      for (var i = 0; i < obstacles.length; i++) {
+        var o = obstacles[i];
+        var cx = clamp(x, o.x, o.x + o.w);
+        var cy = clamp(y, o.y, o.y + o.h);
+        if (dist2(x, y, cx, cy) < r * r) return true;
+      }
+      return false;
+    }
+
+    function resolveObstacles(ship) {
+      for (var i = 0; i < obstacles.length; i++) {
+        var o = obstacles[i];
+        var cx = clamp(ship.x, o.x, o.x + o.w);
+        var cy = clamp(ship.y, o.y, o.y + o.h);
+        var dx = ship.x - cx, dy = ship.y - cy;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var r = 12;
+        if (d < r) {
+          if (d < 0.001) { dx = 1; dy = 0; d = 1; }
+          ship.x = cx + (dx / d) * r;
+          ship.y = cy + (dy / d) * r;
+          ship.vx *= -0.25;
+          ship.vy *= -0.25;
+        }
+      }
+    }
+
+    function damage(ship, amount) {
+      if (ship.invuln > 0 || ship.shield > 0) {
+        if (ship.shield > 0) {
+          ship.shield = 0;
+          addParticles(ship.x, ship.y, "#ffd166", 18, 240);
+          if (window.SFX) window.SFX.hit();
+        }
+        return false;
+      }
+      ship.hp -= amount;
+      ship.invuln = 1.1;
+      shake = 10;
+      addParticles(ship.x, ship.y, ship.team === 1 ? "#35e0c8" : "#ff4d8d", 24, 300);
+      if (window.SFX) window.SFX.hit();
+      if (ship.hp <= 0) {
+        addParticles(ship.x, ship.y, "#ffffff", 46, 460);
+        shake = 18;
+        if (window.SFX) window.SFX.explosion();
+        if (ship.team === 1) { p2Score++; } else { p1Score++; }
+        updateHud();
+        if (p1Score >= WIN_SCORE || p2Score >= WIN_SCORE) {
+          endMatch(p1Score >= WIN_SCORE ? 1 : 2);
+        } else {
+          state = "round";
+          setTimeout(function () {
+            if (state !== "round") return;
+            nextRound();
+            state = "playing";
+            last = performance.now();
+          }, 1400);
+        }
+      }
+      return true;
+    }
+
+    function updateShip(ship, controls, dt) {
+      var ax = 0, ay = 0;
+      if (controls.left) ax -= 1;
+      if (controls.right) ax += 1;
+      if (controls.up) ay -= 1;
+      if (controls.down) ay += 1;
+      var mag = Math.sqrt(ax * ax + ay * ay);
+      if (mag > 0) {
+        ax /= mag; ay /= mag;
+        ship.angle = Math.atan2(ay, ax);
+        ship.vx += ax * 1350 * dt;
+        ship.vy += ay * 1350 * dt;
+      }
+      ship.vx *= Math.pow(0.0016, dt);
+      ship.vy *= Math.pow(0.0016, dt);
+      var speed = Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy);
+      var max = ship.rapid > 0 ? 310 : 285;
+      if (speed > max) {
+        ship.vx = (ship.vx / speed) * max;
+        ship.vy = (ship.vy / speed) * max;
+      }
+      ship.x += ship.vx * dt;
+      ship.y += ship.vy * dt;
+      var pad = 16;
+      if (ship.x < pad) { ship.x = pad; ship.vx = Math.abs(ship.vx) * 0.35; }
+      if (ship.x > W - pad) { ship.x = W - pad; ship.vx = -Math.abs(ship.vx) * 0.35; }
+      if (ship.y < pad) { ship.y = pad; ship.vy = Math.abs(ship.vy) * 0.35; }
+      if (ship.y > H - pad) { ship.y = H - pad; ship.vy = -Math.abs(ship.vy) * 0.35; }
+      resolveObstacles(ship);
+      ship.trail.push({ x: ship.x, y: ship.y, life: 0.35 });
+      if (ship.trail.length > 18) ship.trail.shift();
+      for (var i = 0; i < ship.trail.length; i++) ship.trail[i].life -= dt;
+      if (ship.cooldown > 0) ship.cooldown -= dt;
+      if (ship.invuln > 0) ship.invuln -= dt;
+      if (ship.rapid > 0) ship.rapid -= dt;
+    }
+
+    function updateBullets(dt) {
+      for (var i = bullets.length - 1; i >= 0; i--) {
+        var b = bullets[i];
+        b.life -= dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx); b.bounces--; }
+        if (b.x > W - 10) { b.x = W - 10; b.vx = -Math.abs(b.vx); b.bounces--; }
+        if (b.y < 10) { b.y = 10; b.vy = Math.abs(b.vy); b.bounces--; }
+        if (b.y > H - 10) { b.y = H - 10; b.vy = -Math.abs(b.vy); b.bounces--; }
+        if (b.bounces < 0 || b.life <= 0) { bullets.splice(i, 1); continue; }
+        var hitObs = false;
+        for (var j = 0; j < obstacles.length; j++) {
+          var o = obstacles[j];
+          if (b.x > o.x && b.x < o.x + o.w && b.y > o.y && b.y < o.y + o.h) {
+            var prevX = b.x - b.vx * dt;
+            var prevY = b.y - b.vy * dt;
+            if (prevX < o.x || prevX > o.x + o.w) b.vx *= -1;
+            if (prevY < o.y || prevY > o.y + o.h) b.vy *= -1;
+            b.x = prevX; b.y = prevY; b.bounces--;
+            hitObs = true;
+            break;
+          }
+        }
+        if (hitObs) {
+          if (b.bounces < 0) { bullets.splice(i, 1); continue; }
+          continue;
+        }
+        var target = b.team === 1 ? p2 : p1;
+        if (dist2(b.x, b.y, target.x, target.y) < 17 * 17) {
+          if (damage(target, 1)) {
+            if (window.SFX) window.SFX.explosion();
+          }
+          bullets.splice(i, 1);
+        }
+      }
+    }
+
+    function updatePickups(dt) {
+      pickupTimer -= dt;
+      if (pickupTimer <= 0) {
+        addPickup();
+        pickupTimer = rand(5, 8);
+      }
+      for (var i = pickups.length - 1; i >= 0; i--) {
+        var p = pickups[i];
+        p.life -= dt;
+        p.phase += dt * 4;
+        if (p.life <= 0) { pickups.splice(i, 1); continue; }
+        var taker = null;
+        if (dist2(p.x, p.y, p1.x, p1.y) < 22 * 22) taker = p1;
+        else if (dist2(p.x, p.y, p2.x, p2.y) < 22 * 22) taker = p2;
+        if (taker) {
+          if (p.type === "rapid") taker.rapid = 5;
+          if (p.type === "shield") taker.shield = 1;
+          if (p.type === "heal") taker.hp = Math.min(3, taker.hp + 1);
+          addParticles(p.x, p.y, "#ffd166", 20, 220);
+          if (window.SFX) window.SFX.pickup();
+          pickups.splice(i, 1);
+        }
+      }
+    }
+
+    function updateParticles(dt) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function loop(now) {
+      if (state === "menu" || state === "over") return;
+      var dt = Math.min(0.033, (now - last) / 1000 || 0);
+      last = now;
+      if (state === "playing" || state === "round") {
+        if (state === "playing") {
+          updateShip(p1, { left: keys.KeyA, right: keys.KeyD, up: keys.KeyW, down: keys.KeyS }, dt);
+          updateShip(p2, { left: keys.ArrowLeft, right: keys.ArrowRight, up: keys.ArrowUp, down: keys.ArrowDown }, dt);
+          if (keys.Space) fire(p1);
+          if (keys.Enter || keys.NumpadEnter) fire(p2);
+          updateBullets(dt);
+          updatePickups(dt);
+        }
+        updateParticles(dt);
+        if (roundIntro > 0) roundIntro -= dt;
+        if (shake > 0) shake = Math.max(0, shake - dt * 36);
+        draw();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function drawGrid() {
+      ctx.strokeStyle = "rgba(255,255,255,0.045)";
+      ctx.lineWidth = 1;
+      for (var x = 0; x <= W; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (var y = 0; y <= H; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(53,224,200,0.25)";
+      ctx.strokeRect(8, 8, W - 16, H - 16);
+      ctx.fillStyle = "rgba(53,224,200,0.5)";
+      var corners = [[8, 8], [W - 8, 8], [8, H - 8], [W - 8, H - 8]];
+      for (var i = 0; i < corners.length; i++) {
+        ctx.fillRect(corners[i][0] - 3, corners[i][1] - 3, 6, 6);
+      }
+    }
+
+    function drawObstacles() {
+      for (var i = 0; i < obstacles.length; i++) {
+        var o = obstacles[i];
+        ctx.fillStyle = "#1d1938";
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = "#514a80";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(o.x, o.y, o.w, o.h);
+        ctx.fillStyle = "rgba(124,92,255,0.35)";
+        for (var x = o.x + 6; x < o.x + o.w - 4; x += 12) {
+          ctx.fillRect(x, o.y + 6, 4, o.h - 12);
+        }
+      }
+    }
+
+    function drawShip(ship) {
+      if (ship.invuln > 0 && Math.floor(ship.invuln * 12) % 2 === 0) return;
+      var color = ship.team === 1 ? "#35e0c8" : "#ff4d8d";
+      var dark = ship.team === 1 ? "#0d3d39" : "#401026";
+      for (var i = 0; i < ship.trail.length; i++) {
+        var t = ship.trail[i];
+        var k = Math.max(0, t.life / 0.35);
+        ctx.fillStyle = ship.team === 1 ? "rgba(53,224,200," + (k * 0.35) + ")" : "rgba(255,77,141," + (k * 0.35) + ")";
+        ctx.fillRect(t.x - 2, t.y - 2, 4, 4);
+      }
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.rotate(ship.angle);
+      ctx.fillStyle = dark;
+      ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-13, -12); ctx.lineTo(-7, 0); ctx.lineTo(-13, 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillRect(-9, -3, 8, 6);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(7, -2, 4, 4);
+      ctx.restore();
+      if (ship.shield > 0) {
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ship.x, ship.y, 21, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (ship.rapid > 0) {
+        ctx.fillStyle = "#ffd166";
+        ctx.fillRect(ship.x - 2, ship.y - 27, 4, 4);
+      }
+    }
+
+    function drawBullets() {
+      for (var i = 0; i < bullets.length; i++) {
+        var b = bullets[i];
+        var color = b.team === 1 ? "#7ff7e8" : "#ff9cbb";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - b.vx * 0.018, b.y - b.vy * 0.018);
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(b.x - 1.5, b.y - 1.5, 3, 3);
+      }
+    }
+
+    function drawPickups() {
+      for (var i = 0; i < pickups.length; i++) {
+        var p = pickups[i];
+        var color = p.type === "rapid" ? "#ffd166" : p.type === "shield" ? "#7c5cff" : "#c8f06a";
+        var pulse = 1 + Math.sin(p.phase) * 0.12;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.phase * 0.35);
+        ctx.fillStyle = color;
+        ctx.fillRect(-9 * pulse, -9 * pulse, 18 * pulse, 18 * pulse);
+        ctx.fillStyle = "#090714";
+        ctx.fillRect(-4 * pulse, -4 * pulse, 8 * pulse, 8 * pulse);
+        ctx.restore();
+        ctx.fillStyle = color;
+        ctx.font = "700 10px 'Chakra Petch', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(p.type === "rapid" ? "R" : p.type === "shield" ? "S" : "+", p.x, p.y + 3);
+      }
+    }
+
+    function drawParticles() {
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        var k = Math.max(0, p.life / p.max);
+        ctx.globalAlpha = k;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawHp() {
+      ctx.font = "700 12px 'Chakra Petch', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#35e0c8";
+      ctx.fillText("J1", 20, 28);
+      ctx.fillStyle = "#ff4d8d";
+      ctx.textAlign = "right";
+      ctx.fillText("J2", W - 20, 28);
+      for (var i = 0; i < 3; i++) {
+        ctx.fillStyle = i < p1.hp ? "#35e0c8" : "#2a2648";
+        ctx.fillRect(36 + i * 18, 38, 12, 10);
+        ctx.fillStyle = i < p2.hp ? "#ff4d8d" : "#2a2648";
+        ctx.fillRect(W - 48 - i * 18, 38, 12, 10);
+      }
+    }
+
+    function drawCenterText(text, sub) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(10,9,20,0.72)";
+      ctx.fillRect(W / 2 - 230, H / 2 - 64, 460, 128);
+      ctx.strokeStyle = "rgba(53,224,200,0.5)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W / 2 - 230, H / 2 - 64, 460, 128);
+      ctx.fillStyle = "#f4f2ff";
+      ctx.font = "700 42px 'Chakra Petch', sans-serif";
+      ctx.fillText(text, W / 2, H / 2 + 4);
+      if (sub) {
+        ctx.fillStyle = "#b7b1da";
+        ctx.font = "500 16px 'DM Sans', sans-serif";
+        ctx.fillText(sub, W / 2, H / 2 + 36);
+      }
+    }
+
+    function draw() {
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090714";
+      ctx.fillRect(0, 0, W, H);
+      if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      drawGrid();
+      drawObstacles();
+      drawPickups();
+      drawBullets();
+      drawShip(p1);
+      drawShip(p2);
+      drawParticles();
+      drawHp();
+      if (state === "round") drawCenterText("Ronda " + round, "Preparados");
+      else if (roundIntro > 0) drawCenterText("Ronda " + round, "¡Ya!");
+      ctx.restore();
+    }
+
+    function setKey(code, value) {
+      keys[code] = value;
+    }
+
+    window.addEventListener("keydown", function (e) {
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].indexOf(e.code) >= 0) e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === "KeyP") {
+        if (state === "playing") {
+          state = "paused";
+          showMenu("Pausa", "La partida está en pausa. Pulsa continuar para volver a la arena.", "Continuar");
+          startBtn.onclick = function () {
+            overlay.hidden = true;
+            state = "playing";
+            last = performance.now();
+            if (window.SFX) window.SFX.blip();
+            startBtn.onclick = null;
+          };
+        }
+        return;
+      }
+      setKey(e.code, true);
+    });
+
+    window.addEventListener("keyup", function (e) {
+      setKey(e.code, false);
+    });
+
+    startBtn.onclick = startGame;
+
+    document.querySelectorAll(".touch__btn").forEach(function (btn) {
+      var player = btn.getAttribute("data-p");
+      var action = btn.getAttribute("data-k");
+      var down = false;
+      function press(e) {
+        e.preventDefault();
+        down = true;
+        btn.classList.add("is-down");
+        var ship = player === "1" ? p1 : p2;
+        if (!ship) return;
+        if (action === "fire") {
+          if (player === "1") setKey("Space", true); else setKey("Enter", true);
+        } else {
+          var codes = player === "1"
+            ? { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD" }
+            : { up: "ArrowUp", left: "ArrowLeft", down: "ArrowDown", right: "ArrowRight" };
+          setKey(codes[action], true);
+        }
+      }
+      function release(e) {
+        if (!down) return;
+        if (e) e.preventDefault();
+        down = false;
+        btn.classList.remove("is-down");
+        if (action === "fire") {
+          if (player === "1") setKey("Space", false); else setKey("Enter", false);
+        } else {
+          var codes = player === "1"
+            ? { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD" }
+            : { up: "ArrowUp", left: "ArrowLeft", down: "ArrowDown", right: "ArrowRight" };
+          setKey(codes[action], false);
+        }
+      }
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+
+    // idle arena behind the menu
+    p1 = makeShip(1);
+    p2 = makeShip(2);
+    bullets = [];
+    particles = [];
+    pickups = [];
+    obstacles = obstaclesBase.map(function (o) { return { x: o.x, y: o.y, w: o.w, h: o.h }; });
+    draw();
+  })();
+  </script>
+</body>
+</html>

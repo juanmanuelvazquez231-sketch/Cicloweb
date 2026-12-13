@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala de Juegos | Arcade en tu navegador</title>
+  <meta name="description" content="Minijuegos arcade gratis en tu navegador. Sin descargas, sin registro. Elige un juego y empieza a jugar.">
+  <meta name="theme-color" content="#0a0914">
+  <meta property="og:title" content="Sala de Juegos">
+  <meta property="og:description" content="Minijuegos arcade gratis en tu navegador. Sin descargas, sin registro.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff4d8d'/%3E%3Ctext x='16' y='22' font-size='20' text-anchor='middle' fill='white'%3E%E2%96%B6%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#juegos">Saltar a los juegos</a>
+
+  <!-- HERO -->
+  <header class="hero" id="inicio">
+    <div class="hero__top">
+      <span class="wordmark" aria-label="Sala de Juegos">
+        <span class="wordmark__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+        </span>
+        <span class="wordmark__name">SALA DE JUEGOS</span>
+      </span>
+      <div class="hero__top-actions">
+        <button class="mute-btn" id="mute-btn" type="button" aria-pressed="false" aria-label="Activar sonido" title="Sonido">
+          <svg class="mute-btn__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 9v6h3l4 4V5L7 9H4z"/>
+            <path class="mute-btn__waves" d="M15 9a3 3 0 010 6M18.5 6a7 7 0 010 12"/>
+            <path class="mute-btn__x" d="M16 9l5 6M21 9l-5 6"/>
+          </svg>
+          <span class="mute-btn__text" id="mute-btn-text">Sonido</span>
+        </button>
+        <a class="top-link" href="#juegos">Ver juegos</a>
+      </div>
+    </div>
+
+    <div class="hero__center">
+      <h1 class="hero__title">SALA<br>ARCADE</h1>
+      <p class="hero__lead">Minijuegos gratis en tu navegador. Sin descargas, sin registro.</p>
+      <div class="hero__actions">
+        <a class="btn-play" href="#juegos">
+          <span class="btn-play__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="7,4.5 20,12 7,19.5"/></svg>
+          </span>
+          Jugar ahora
+        </a>
+        <div class="hero__meta" aria-label="Características">
+        <span class="hero__meta-item"><span class="hero__meta-dot" aria-hidden="true"></span>Sin descargas</span>
+        <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--cyan" aria-hidden="true"></span>Juega en el navegador</span>
+        <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--yellow" aria-hidden="true"></span>Teclado y móvil</span>
+        <span class="hero__meta-item"><span class="hero__meta-dot" aria-hidden="true" style="background:var(--lime)"></span><span id="resumen-hero">15 juegos</span></span>
+      </div>
+      </div>
+    </div>
+
+    <div class="hero__machine" aria-hidden="true">
+      <div class="machine">
+        <div class="machine__screen">
+          <div class="machine__scanlines"></div>
+          <div class="machine__content">
+            <div class="machine__score">Puntos <span>001280</span></div>
+            <div class="machine__game">
+              <div class="machine__snake">
+                <span></span><span></span><span></span><span></span><span></span><span class="head"></span>
+              </div>
+              <div class="machine__food"></div>
+            </div>
+            <div class="machine__status"><span class="machine__status-dot"></span><span>Listo</span></div>
+          </div>
+        </div>
+        <div class="machine__controls">
+          <span class="machine__stick"></span>
+          <span class="machine__btn machine__btn--a"></span>
+          <span class="machine__btn machine__btn--b"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">ARCADE</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">SHOOTER</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">SUMO NEON</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">DUELO ION</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">2 JUGADORES</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">ARCADE</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">SHOOTER</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">SUMO NEON</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">DUELO ION</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">2 JUGADORES</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <main>
+  <!-- CATALOGO -->
+  <section class="showcase" id="juegos" aria-labelledby="juegos-title">
+    <div class="showcase__inner">
+      <div class="showcase__head">
+        <div>
+          <h2 class="section-title" id="juegos-title">Elige tu juego</h2>
+        </div>
+        <div class="catalog__head-row"><p class="section-note">Pasa el ratón por un juego o tócalo para ver la vista previa.</p><p class="catalog__aside">Duelo Ion, Sumo Neon y Memoria Duelo: tres formas de jugar de dos en dos.</p></div>
+      </div>
+
+      <div class="showcase__controls">
+        <label class="search" for="buscador">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.5 16.5 3.5 3.5"/></svg>
+          <input id="buscador" type="search" placeholder="Buscar juego" aria-label="Buscar juego" autocomplete="off" spellcheck="false">
+        </label>
+        <div id="filtros" class="filters" role="group" aria-label="Filtrar por categoría"></div>
+      </div>
+
+      <div class="showcase__layout">
+        <div class="showcase__list">
+
+          <div class="game-index" id="lista-juegos" aria-label="Lista de juegos">
+            <!-- rendered by JS -->
+          </div>
+          <p id="vacio" class="empty" hidden>No hay juegos con ese nombre. Prueba con otra palabra o categoría.</p>
+          <p class="showcase__count"><span id="resumen" aria-live="polite"></span></p>
+        </div>
+
+        <div class="showcase__preview">
+          <div class="preview-frame" id="preview-frame">
+            <div class="preview-frame__bar">
+              <span class="preview-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="preview-frame__name" id="preview-name">Snake</span>
+              <span class="preview-frame__tag" id="preview-tag">Arcade</span>
+            </div>
+            <div class="preview-frame__screen" id="preview-screen">
+              <!-- game preview injected by JS -->
+            </div>
+          </div>
+          <div class="preview-meta">
+            <p class="preview-fact" id="preview-fact">Come manzanas, crece y no choques.</p>
+            <a class="preview-cta" id="preview-cta" href="games/juego-ejemplo/index.html">
+              <span class="preview-cta__label">Jugar ahora</span>
+              <span class="preview-cta__arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIRA ARCADE (fotos reales) -->
+  <section class="arcade-strip" aria-label="Ambiente arcade">
+    <figure class="arcade-strip__photo arcade-strip__photo--a">
+      <img src="assets/sagamihara-vending-machine-park-waiting-room-arcade.jpg" width="1920" height="1358" alt="Personas jugando en una máquina arcade clásica en una sala de juegos en Japón" loading="lazy" decoding="async">
+      <figcaption class="arcade-strip__cap">La sala, la máquina, la partida.</figcaption>
+    </figure>
+    <figure class="arcade-strip__photo arcade-strip__photo--b">
+      <img src="assets/barcade-jersey-city-nj-8-20-11.jpg" width="1024" height="768" alt="Sala arcade con máquinas clásicas iluminadas en Jersey City" loading="lazy" decoding="async">
+      <figcaption class="arcade-strip__cap">Máquinas listas para otra ronda.</figcaption>
+    </figure>
+    <div class="arcade-strip__quote">
+      <p class="arcade-strip__text">Una partida.<br>Ahora mismo.</p>
+      <p class="arcade-strip__small">Funciona en el ordenador y en el móvil.</p>
+    </div>
+    <figure class="arcade-strip__photo arcade-strip__photo--c">
+      <img src="assets/dfc-0797-close-up-of-a-row.jpg" width="1920" height="1280" alt="Fila de joysticks de arcade retro iluminados con luces de neón" loading="lazy" decoding="async">
+      <figcaption class="arcade-strip__cap">Los mandos esperan.</figcaption>
+    </figure>
+    <figure class="arcade-strip__photo arcade-strip__photo--d">
+      <img src="assets/the-art-of-video-games-2012.jpg" width="1024" height="768" alt="Visitantes jugando en una exposición de videojuegos arcade" loading="lazy" decoding="async">
+      <figcaption class="arcade-strip__cap">Jugar nunca pasa de moda.</figcaption>
+    </figure>
+  </section>
+
+  <!-- NUMEROS -->
+  <section class="stats" id="numeros" aria-labelledby="stats-title">
+    <div class="stats__inner">
+      <div class="stats__head">
+        <h2 class="section-title section-title--light" id="stats-title">La sala en números</h2>
+      </div>
+      <div class="stats__tiles">
+        <div class="stat-tile stat-tile--big">
+          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-juegos">15</span> <span class="stat-tile__label">juegos en la sala</span></p>
+        </div>
+        <div class="stat-tile stat-tile--mid">
+          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-disponibles">13</span> <span class="stat-tile__label">listos para jugar ahora</span></p>
+        </div>
+        <div class="stat-tile stat-tile--small">
+          <p class="stat-tile__main"><span class="stat-tile__num">0</span> <span class="stat-tile__label">descargas necesarias</span></p>
+        </div>
+      </div>
+      <p class="stats__note">Abre un juego y empieza en segundos. También en el móvil.</p>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="big-cta" aria-labelledby="cta-title">
+    <div class="big-cta__inner">
+      <div>
+        <h2 class="big-cta__title" id="cta-title">Pulsa start</h2>
+        <p class="big-cta__text">El catálogo crece poco a poco. Entra, elige un juego y rompe tu récord.</p>
+      </div>
+      <a class="big-cta__button" href="#juegos">
+        <span>Ir a los juegos</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="creditos">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <p class="footer__logo">SALA DE JUEGOS</p>
+        <p class="footer__tag">Hecho con HTML, CSS y JavaScript. Sin descargas, sin registro.</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <p class="footer__head">La sala</p>
+          <ul class="footer__list">
+            <li><a href="#juegos">Juegos</a></li>
+            <li><a href="#numeros">En números</a></li>
+            <li><a href="#inicio">Volver arriba</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__head">Proyecto</p>
+          <ul class="footer__list">
+            <li><span class="footer__text">Listo para desplegar en Vercel</span></li>
+            <li><span class="footer__text">Preparado para conectar con Supabase</span></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__head">Créditos de fotos</p>
+          <ul class="footer__list footer__list--credits">
+            <li><a href="https://commons.wikimedia.org/wiki/File:Sagamihara_Vending_Machine_Park_%E2%80%93_waiting_room_arcade_games.jpg" target="_blank" rel="noopener noreferrer">Sala arcade en Japón</a> <span class="footer__muted">· Sean Kimmons, dominio público</span></li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:Barcade_Jersey_City_NJ_8-20-11.jpg" target="_blank" rel="noopener noreferrer">Máquinas en Barcade</a> <span class="footer__muted">· Dan Dickinson, CC BY 2.0</span></li>
+            <li><a href="https://commons.wikimedia.org/w/index.php?curid=194796100" target="_blank" rel="noopener noreferrer">Joysticks retro</a> <span class="footer__muted">· PattayaPatrol, CC BY-SA 4.0</span></li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:The_Art_of_Video_Games_2012_(6994361925).jpg" target="_blank" rel="noopener noreferrer">Exposición de videojuegos</a> <span class="footer__muted">· Blake Patterson, CC BY 2.0</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__copy">© 2026 Sala de Juegos. Pulsa start y juega.</p>
+        <a class="footer__small-btn" href="#juegos">Jugar</a>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Activa JavaScript para ver el catálogo de juegos.</p>
+  </noscript>
+
+  <script src="js/sfx.js"></script>
+  <script src="js/games-config.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    /* Si Supabase está configurado, refresca el catálogo con datos remotos.
+       Si no hay claves o falla la red, se queda el catálogo local. */
+    (function () {
+      var cfg = window.SUPABASE_CONFIG || {};
+      if (!cfg.url || !cfg.anonKey || typeof window.loadGamesFromSupabase !== "function") return;
+      window.loadGamesFromSupabase().then(function (rows) {
+        if (rows && window.SalaDeJuegos && typeof window.SalaDeJuegos.refresh === "function") {
+          window.SalaDeJuegos.refresh();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
