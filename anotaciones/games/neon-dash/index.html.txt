@@ -1,0 +1,14 @@
+Archivo: games/neon-dash/index.html
+Comentarios extraídos: 4
+
+[línea 12]
+Juego autocontenido (CSS y JS dentro). Mantén el botón "Volver al portal".
+
+[línea 53]
+fullscreen mode
+
+[línea 90]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 99]
+--- fin añadidos ---

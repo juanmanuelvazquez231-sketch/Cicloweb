@@ -32,12 +32,12 @@
     if (!active) {
       var request = shell.requestFullscreen || shell.webkitRequestFullscreen;
       if (request) {
-        try { request.call(shell); } catch (err) { /* ignore */ }
+        try { request.call(shell); } catch (err) {  }
       }
     } else {
       var exit = d.exitFullscreen || d.webkitExitFullscreen;
       if (exit) {
-        try { exit.call(d); } catch (err) { /* ignore */ }
+        try { exit.call(d); } catch (err) {  }
       }
     }
     if (window.SFX) window.SFX.click();

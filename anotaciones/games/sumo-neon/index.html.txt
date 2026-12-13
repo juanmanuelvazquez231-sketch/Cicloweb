@@ -1,0 +1,32 @@
+Archivo: games/sumo-neon/index.html
+Comentarios extraídos: 10
+
+[línea 118]
+deterministic star field for the background
+
+[línea 215]
+---------- Input ----------
+
+[línea 228]
+---------- Physics ----------
+
+[línea 351]
+---------- Pickups ----------
+
+[línea 394]
+---------- FX ----------
+
+[línea 433]
+---------- Round loop ----------
+
+[línea 468]
+---------- Drawing ----------
+
+[línea 732]
+---------- Frame ----------
+
+[línea 742]
+---------- Controls ----------
+
+[línea 797]
+idle arena behind the menu

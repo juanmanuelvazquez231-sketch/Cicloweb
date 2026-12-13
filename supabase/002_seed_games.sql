@@ -1,10 +1,3 @@
--- ============================================================
--- SALA DE JUEGOS · Supabase · 002 seed del catálogo
--- Ejecuta 001_schema.sql ANTES que este archivo.
--- Inserta/actualiza los 15 juegos del catálogo local.
--- Es idempotente: si lo repites, actualiza en vez de duplicar.
--- ============================================================
-
 insert into public.games
   (id, titulo, descripcion, categoria, ruta_html, estado, color, destacable, jugadores, orden)
 values

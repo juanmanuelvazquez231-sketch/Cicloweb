@@ -1,0 +1,8 @@
+Archivo: games/orbita/index.html
+Comentarios extraídos: 2
+
+[línea 96]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 105]
+--- fin añadidos ---

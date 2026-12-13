@@ -1,0 +1,20 @@
+Archivo: .gitignore
+Comentarios extraídos: 6
+
+[línea 1]
+Dependencias y builds
+
+[línea 7]
+Vercel
+
+[línea 10]
+Artefactos de diseño / capturas locales
+
+[línea 13]
+Variables de entorno
+
+[línea 18]
+Logs
+
+[línea 22]
+Sistema y editores

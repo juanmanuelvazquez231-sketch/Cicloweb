@@ -66,7 +66,6 @@
       .replace(/\"/g, "&quot;");
   }
 
-  /* ---------- Preview SVGs ---------- */
   function previewSnake() {
     return '' +
       '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa de Snake">' +
@@ -418,7 +417,6 @@
     }, 150);
   }
 
-  /* ---------- Filters ---------- */
   function renderFilters() {
     filtersEl.innerHTML = '';
     getCategories().forEach(function (cat) {
@@ -437,7 +435,6 @@
     });
   }
 
-  /* ---------- List ---------- */
   function renderList() {
     var games = filteredGames();
     listEl.innerHTML = '';
@@ -450,13 +447,12 @@
 
     emptyEl.hidden = true;
 
-    // keep active in filtered set
     var activeInList = false;
     for (var i = 0; i < games.length; i++) {
       if (games[i].id === state.activeId) { activeInList = true; break; }
     }
     if (!activeInList) {
-      // prefer available
+
       var next = games[0];
       for (var j = 0; j < games.length; j++) {
         if (games[j].estado === 'disponible') { next = games[j]; break; }
@@ -540,7 +536,6 @@
     });
   }
 
-  /* ---------- Counters ---------- */
   function animateCount(el, to) {
     if (!el) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -564,7 +559,6 @@
     var heroCount = document.getElementById('resumen-hero');
     if (heroCount) heroCount.textContent = total + (total === 1 ? ' juego' : ' juegos');
 
-    // animate when stats enter view
     var targets = [
       { el: statJuegos, value: total },
       { el: statDisponibles, value: available }
@@ -587,7 +581,6 @@
     io.observe(section);
   }
 
-  /* ---------- Motion ---------- */
   function initReveal() {
     var selectors = [
       '.hero__eyebrow-text', '.hero__title', '.hero__lead', '.hero__actions', '.hero__machine',
@@ -632,7 +625,6 @@
     nodes.forEach(function (el) { io.observe(el); });
   }
 
-  /* ---------- Search ---------- */
   function initSearch() {
     if (!searchEl) return;
     searchEl.addEventListener('input', function () {
@@ -641,7 +633,6 @@
     });
   }
 
-  /* ---------- Sound ---------- */
   function initSound() {
     var btn = document.getElementById('mute-btn');
     var label = document.getElementById('mute-btn-text');
@@ -661,7 +652,7 @@
         if (on) window.SFX.confirm();
       });
     }
-    // activa el contexto de audio en el primer gesto del usuario
+
     var enableAudio = function () {
       if (window.SFX) window.SFX.initAudio();
       document.removeEventListener('pointerdown', enableAudio);
@@ -677,7 +668,6 @@
     }
   }
 
-  /* ---------- Init ---------- */
   function init() {
     if (typeof JUEGOS === 'undefined' || !JUEGOS.length) {
       emptyEl.hidden = false;
@@ -717,14 +707,4 @@
     init();
   }
 })();
-
-
-
-
-
-
-
-
-
-
 

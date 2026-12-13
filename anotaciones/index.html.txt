@@ -1,0 +1,26 @@
+Archivo: index.html
+Comentarios extraídos: 8
+
+[línea 21]
+HERO
+
+[línea 105]
+CATALOGO
+
+[línea 127]
+rendered by JS
+
+[línea 141]
+game preview injected by JS
+
+[línea 158]
+TIRA ARCADE (fotos reales)
+
+[línea 182]
+NUMEROS
+
+[línea 203]
+CTA FINAL
+
+[línea 218]
+FOOTER

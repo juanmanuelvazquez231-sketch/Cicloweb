@@ -1,0 +1,20 @@
+Archivo: supabase/002_seed_games.sql
+Comentarios extraídos: 6
+
+[línea 1]
+============================================================
+
+[línea 2]
+SALA DE JUEGOS · Supabase · 002 seed del catálogo
+
+[línea 3]
+Ejecuta 001_schema.sql ANTES que este archivo.
+
+[línea 4]
+Inserta/actualiza los 15 juegos del catálogo local.
+
+[línea 5]
+Es idempotente: si lo repites, actualiza en vez de duplicar.
+
+[línea 6]
+============================================================

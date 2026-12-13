@@ -1,0 +1,35 @@
+Archivo: supabase/001_schema.sql
+Comentarios extraídos: 11
+
+[línea 1]
+============================================================
+
+[línea 2]
+SALA DE JUEGOS · Supabase · 001 schema
+
+[línea 3]
+Pega este archivo completo en: Supabase > SQL Editor > New query
+
+[línea 4]
+Es idempotente: puedes ejecutarlo varias veces sin romper nada.
+
+[línea 5]
+============================================================
+
+[línea 24]
+Mantiene updated_at al día en cada UPDATE.
+
+[línea 40]
+------------------------- Seguridad (RLS) -------------------------
+
+[línea 41]
+El frontend usa SOLO la anon key y únicamente necesita LEER.
+
+[línea 42]
+Las escrituras se hacen desde el panel de Supabase o con service_role
+
+[línea 43]
+(nunca desde el navegador).
+
+[línea 55]
+Índice para el orden del catálogo.

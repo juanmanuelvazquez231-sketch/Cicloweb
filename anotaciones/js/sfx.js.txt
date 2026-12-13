@@ -1,0 +1,11 @@
+Archivo: js/sfx.js
+Comentarios extraídos: 3
+
+[línea 1]
+SFX - sintetizador WebAudio pequeño (sin archivos externos)
+
+[línea 98]
+UI
+
+[línea 104]
+gameplay

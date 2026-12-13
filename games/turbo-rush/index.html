@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
-  <!-- Juego autocontenido (CSS y JS dentro). Mantén el botón "Volver al portal". -->
+
   <style>
     :root { --bg:#0a0914; --panel:#16132a; --panel-2:#1d1938; --line:#2a2648; --text:#f4f2ff; --muted:#b7b1da; --pink:#ff4d8d; --teal:#35e0c8; --violet:#7c5cff; --gold:#ffd166;
       --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-display:"Chakra Petch","DM Sans",system-ui,sans-serif; }
@@ -50,7 +50,7 @@
     .mute:hover { border-color:var(--teal); color:var(--teal); }
     .fullscreen-btn { width:44px; height:44px; font-size:1rem; color:var(--muted); cursor:pointer; background:transparent; border:2px solid #343055; display:inline-flex; align-items:center; justify-content:center; transition:color .2s,border-color .2s; }
     .fullscreen-btn:hover { border-color:var(--teal); color:var(--teal); }
-    /* fullscreen mode */
+
     .shell:fullscreen, .shell:-webkit-full-screen { max-width:100%; width:100%; min-height:100svh; padding:1rem; background:var(--bg); overflow:auto; justify-content:center; }
     .shell:fullscreen .cabinet, .shell:-webkit-full-screen .cabinet { flex:1; display:flex; flex-direction:column; }
     .shell:fullscreen .stage, .shell:-webkit-full-screen .stage { flex:1; display:flex; }
@@ -96,7 +96,7 @@
   <script>
 (function () {
   "use strict";
-  // --- sonido + pantalla completa (añadido) ---
+
   var _muteBtn = document.getElementById('mute');
   function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
@@ -105,7 +105,6 @@
   function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
   if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
   document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
-  // --- fin añadidos ---
 
   var W = 640, H = 400;
   var canvas = document.getElementById("lienzo"), ctx = canvas.getContext("2d");
@@ -139,7 +138,6 @@
     }
   }
 
-  /* ---------- Sonido ---------- */
   var S = {
     fin: function () { if (window.SFX) window.SFX.lose(); },
     nitro: function () { if (window.SFX) window.SFX.power(); },
@@ -160,7 +158,6 @@
   }
   function motorOff() { if (mot) { try { mot.o.stop(); } catch (e) {} mot = null; } }
 
-  /* ---------- Pista ---------- */
   function ease(a, b, p) { return a + (b - a) * (-Math.cos(p * Math.PI) / 2 + .5); }
   function easeIn(a, b, p) { return a + (b - a) * p * p; }
   function inc(s, d, m) { s += d; while (s >= m) s -= m; while (s < 0) s += m; return s; }
@@ -199,7 +196,6 @@
     }
   }
 
-  /* ---------- Lógica ---------- */
   function reiniciar() {
     pos = 0; speed = 0; playerX = 0; distM = 0; tiempo = 45; nitro = 40; nitroOn = false; crash = 0; shake = 0; proxCheck = 1200; skyX = 0;
     entrada.izq = entrada.der = entrada.fre = entrada.nit = false;
@@ -262,7 +258,6 @@
     if (tiempo <= 0) terminar("Se acabó el tiempo");
   }
 
-  /* ---------- Dibujo ---------- */
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
   function poly(a, b, c, d, e, f, g, h, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.lineTo(g, h); ctx.closePath(); ctx.fill(); }
   function proy(p, cx, cy, cz) {

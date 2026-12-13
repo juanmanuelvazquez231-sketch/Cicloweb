@@ -58,6 +58,8 @@ HECHO EN ESTA ENTREGA
 - js/supabase-config.js mapea también el campo "jugadores".
 - Supabase conectado y verificado: la tabla games responde con los 15 juegos
   (proyecto waaenswshdnorlltxcqb). El portal pinta 15 filas desde la API.
+- Comentarios retirados de todo el código (HTML, CSS, JS, SQL y .gitignore)
+  y guardados en /anotaciones, un .txt por archivo con su línea original.
 - .gitignore ignora .taste-skill (capturas locales de diseño).
 - Repo git inicializado en rama main con el primer commit local:
     7e3d978 Sala de Juegos: arregla arranque de Nova Strike, Turbo Rush y Neon Dash...

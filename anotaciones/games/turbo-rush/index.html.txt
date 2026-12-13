@@ -1,0 +1,26 @@
+Archivo: games/turbo-rush/index.html
+Comentarios extraídos: 8
+
+[línea 12]
+Juego autocontenido (CSS y JS dentro). Mantén el botón "Volver al portal".
+
+[línea 53]
+fullscreen mode
+
+[línea 99]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 108]
+--- fin añadidos ---
+
+[línea 142]
+---------- Sonido ----------
+
+[línea 163]
+---------- Pista ----------
+
+[línea 202]
+---------- Lógica ----------
+
+[línea 265]
+---------- Dibujo ----------

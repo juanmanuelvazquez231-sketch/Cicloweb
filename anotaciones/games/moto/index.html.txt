@@ -1,0 +1,98 @@
+Archivo: games/moto/index.html
+Comentarios extraídos: 32
+
+[línea 99]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 108]
+--- fin añadidos ---
+
+[línea 207]
+clouds / buildings / road
+
+[línea 212]
+player
+
+[línea 221]
+spawn
+
+[línea 227]
+obstacles
+
+[línea 235]
+collision box
+
+[línea 246]
+pickups
+
+[línea 263]
+particles
+
+[línea 269]
+exhaust
+
+[línea 275]
+sky
+
+[línea 283]
+sun/moon disc
+
+[línea 289]
+clouds
+
+[línea 296]
+buildings
+
+[línea 308]
+road
+
+[línea 313]
+lane marks
+
+[línea 317]
+pickups
+
+[línea 332]
+obstacles
+
+[línea 349]
+drone
+
+[línea 360]
+player / moto
+
+[línea 367]
+trail
+
+[línea 371]
+body
+
+[línea 379]
+seat/tank
+
+[línea 383]
+rider
+
+[línea 386]
+torso
+
+[línea 387]
+head
+
+[línea 388]
+helmet visor
+
+[línea 391]
+arms
+
+[línea 398]
+wheels
+
+[línea 414]
+particles
+
+[línea 422]
+ground line accent
+
+[línea 446]
+input

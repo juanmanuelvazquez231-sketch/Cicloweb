@@ -1,0 +1,74 @@
+Archivo: games/disparo/index.html
+Comentarios extraídos: 24
+
+[línea 100]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 109]
+--- fin añadidos ---
+
+[línea 214]
+stars
+
+[línea 217]
+player
+
+[línea 226]
+bullets
+
+[línea 232]
+spawn
+
+[línea 246]
+enemies
+
+[línea 260]
+collide player
+
+[línea 262]
+bullets
+
+[línea 281]
+enemy bullets
+
+[línea 289]
+particles
+
+[línea 299]
+bg
+
+[línea 303]
+stars
+
+[línea 311]
+player
+
+[línea 315]
+glow
+
+[línea 330]
+cockpit
+
+[línea 338]
+wings accent
+
+[línea 344]
+bullets
+
+[línea 354]
+enemy bullets
+
+[línea 366]
+enemies
+
+[línea 377]
+hp bar
+
+[línea 408]
+particles
+
+[línea 426]
+Input
+
+[línea 453]
+Drag on canvas

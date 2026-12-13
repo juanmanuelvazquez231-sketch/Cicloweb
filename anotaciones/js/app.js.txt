@@ -1,0 +1,38 @@
+Archivo: js/app.js
+Comentarios extraídos: 12
+
+[línea 69]
+---------- Preview SVGs ----------
+
+[línea 421]
+---------- Filters ----------
+
+[línea 440]
+---------- List ----------
+
+[línea 453]
+keep active in filtered set
+
+[línea 459]
+prefer available
+
+[línea 543]
+---------- Counters ----------
+
+[línea 567]
+animate when stats enter view
+
+[línea 590]
+---------- Motion ----------
+
+[línea 635]
+---------- Search ----------
+
+[línea 644]
+---------- Sound ----------
+
+[línea 664]
+activa el contexto de audio en el primer gesto del usuario
+
+[línea 680]
+---------- Init ----------

@@ -1,0 +1,14 @@
+Archivo: games/ladrillos/index.html
+Comentarios extraídos: 4
+
+[línea 12]
+Juego autocontenido (CSS y JS dentro). Mantén el botón "Volver al portal".
+
+[línea 53]
+fullscreen mode
+
+[línea 94]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 103]
+--- fin añadidos ---

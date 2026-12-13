@@ -52,6 +52,7 @@ Los juegos marcados como "Próximamente" aparecen en el catálogo pero todavía 
 │   ├── orbita/
 │   └── cazaburbujas/
 ├── assets/                 # fotos reales con créditos
+├── anotaciones/            # comentarios retirados del código, por archivo
 └── vercel.json
 ```
 

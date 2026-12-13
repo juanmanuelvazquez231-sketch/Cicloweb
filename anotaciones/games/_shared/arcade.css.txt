@@ -1,0 +1,5 @@
+Archivo: games/_shared/arcade.css
+Comentarios extraídos: 1
+
+[línea 1]
+Shared arcade shell for the multiplayer games.

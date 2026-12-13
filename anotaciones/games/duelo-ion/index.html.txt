@@ -1,0 +1,5 @@
+Archivo: games/duelo-ion/index.html
+Comentarios extraídos: 1
+
+[línea 670]
+idle arena behind the menu

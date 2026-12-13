@@ -1,0 +1,70 @@
+Archivo: css/styles.css
+Comentarios extraídos: 22
+
+[línea 1]
+===========================================
+   SALA DE JUEGOS - ESTILO ARCADE
+   ===========================================
+
+[línea 68]
+---------- TOP / WORDMARK ----------
+
+[línea 93]
+---------- HERO ----------
+
+[línea 207]
+Decorative machine
+
+[línea 347]
+---------- SECTION SHARED ----------
+
+[línea 375]
+---------- SHOWCASE / CATALOGO ----------
+
+[línea 460]
+List
+
+[línea 554]
+Preview
+
+[línea 636]
+---------- ARCADE STRIP ----------
+
+[línea 702]
+---------- STATS ----------
+
+[línea 776]
+---------- BIG CTA ----------
+
+[línea 825]
+---------- FOOTER ----------
+
+[línea 908]
+---------- MOTION ----------
+
+[línea 917]
+---------- RESPONSIVE ----------
+
+[línea 992]
+top actions / mute
+
+[línea 1012]
+---------- ANIMATIONS / ARCADE FX ----------
+
+[línea 1039]
+taste-skill-ignore: hover color emphasis, not shadow
+
+[línea 1071]
+make hero text feel alive
+
+[línea 1075]
+hover on arcade photos
+
+[línea 1084]
+filter button pop
+
+[línea 1088]
+subtle page entry
+
+[línea 1101]
+ticker

@@ -97,7 +97,7 @@
   <script src="../../js/sfx.js"></script>
 <script>
 (() => {
-    // --- sonido + pantalla completa (añadido) ---
+
     var _muteBtn = document.getElementById('mute');
     function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
@@ -106,7 +106,6 @@
     function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
     if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
     document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
-    // --- fin añadidos ---
 
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
@@ -211,10 +210,9 @@
   }
 
   function update(dt){
-    // stars
+
     stars.forEach(s => { s.y += s.s*dt; if(s.y > H+4){ s.y=-4; s.x=rand(0,W);} });
 
-    // player
     let dir = 0;
     if (keys.left) dir -= 1;
     if (keys.right) dir += 1;
@@ -223,13 +221,11 @@
     if (keys.fire) shoot();
     if (shootCd > 0) shootCd -= dt;
 
-    // bullets
     for (let i=bullets.length-1;i>=0;i--){
       const b=bullets[i]; b.y += b.vy*dt;
       if (b.y < -20) bullets.splice(i,1);
     }
 
-    // spawn
     spawnCd -= dt;
     if (waveCount < waveTarget && spawnCd <= 0){
       spawnEnemy();
@@ -243,7 +239,6 @@
       if(window.SFX) window.SFX.power();
     }
 
-    // enemies
     for (let i=enemies.length-1;i>=0;i--){
       const e=enemies[i];
       e.t += dt;
@@ -257,9 +252,9 @@
         e.fire = rand(1.2, 2.6) - Math.min(0.8, wave*0.05);
       }
       if (e.y > H+60){ enemies.splice(i,1); continue; }
-      // collide player
+
       if (hit({x:player.x,y:player.y,w:player.w,h:player.h}, e)) { enemies.splice(i,1); loseLife(); continue; }
-      // bullets
+
       for (let j=bullets.length-1;j>=0;j--){
         const b=bullets[j];
         if (Math.abs(b.x-e.x) < e.w/2+4 && Math.abs(b.y-e.y) < e.h/2+4){
@@ -278,7 +273,6 @@
       }
     }
 
-    // enemy bullets
     for (let i=enemyBullets.length-1;i>=0;i--){
       const b=enemyBullets[i];
       b.y += b.vy*dt;
@@ -286,7 +280,6 @@
       if (Math.abs(b.x-player.x) < 18 && Math.abs(b.y-player.y) < 20){ enemyBullets.splice(i,1); loseLife(); }
     }
 
-    // particles
     for (let i=particles.length-1;i>=0;i--){
       const p=particles[i];
       p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.life -= p.decay*dt;
@@ -296,11 +289,10 @@
 
   function draw(){
     ctx.clearRect(0,0,W,H);
-    // bg
+
     ctx.fillStyle = '#090714';
     ctx.fillRect(0,0,W,H);
 
-    // stars
     stars.forEach(s => {
       ctx.globalAlpha = s.a;
       ctx.fillStyle = '#f4f2ff';
@@ -308,11 +300,10 @@
     });
     ctx.globalAlpha = 1;
 
-    // player
     const px = player.x, py = player.y;
     const blink = player.inv > 0 && Math.floor(player.inv*14)%2===0;
     if (!blink){
-      // glow
+
       ctx.save();
       ctx.shadowColor = '#35e0c8';
       ctx.shadowBlur = 18;
@@ -327,7 +318,7 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-      // cockpit
+
       ctx.fillStyle = '#0a0914';
       ctx.beginPath();
       ctx.moveTo(px, py-14);
@@ -335,13 +326,12 @@
       ctx.lineTo(px-7, py+8);
       ctx.closePath();
       ctx.fill();
-      // wings accent
+
       ctx.fillStyle = '#ff4d8d';
       ctx.fillRect(px-24, py+10, 8, 6);
       ctx.fillRect(px+16, py+10, 8, 6);
     }
 
-    // bullets
     ctx.fillStyle = '#ffd166';
     bullets.forEach(b => {
       ctx.save();
@@ -351,7 +341,6 @@
       ctx.restore();
     });
 
-    // enemy bullets
     enemyBullets.forEach(b => {
       ctx.save();
       ctx.shadowColor = '#ff4d8d';
@@ -363,7 +352,6 @@
       ctx.restore();
     });
 
-    // enemies
     enemies.forEach(e => {
       ctx.save();
       if (e.type === 'tank'){
@@ -374,7 +362,7 @@
         ctx.fillStyle = '#ffd166';
         ctx.fillRect(e.x-18, e.y-e.h/2+4, 8, 8);
         ctx.fillRect(e.x+10, e.y-e.h/2+4, 8, 8);
-        // hp bar
+
         ctx.fillStyle = '#331828';
         ctx.fillRect(e.x-20, e.y-e.h/2-10, 40, 4);
         ctx.fillStyle = '#35e0c8';
@@ -405,7 +393,6 @@
       ctx.restore();
     });
 
-    // particles
     particles.forEach(p => {
       ctx.globalAlpha = Math.max(0,p.life);
       ctx.fillStyle = p.color;
@@ -423,7 +410,6 @@
     requestAnimationFrame(loop);
   }
 
-  // Input
   window.addEventListener('keydown', (e) => {
     if (e.code==='ArrowLeft' || e.code==='KeyA') { keys.left=true; e.preventDefault(); }
     if (e.code==='ArrowRight' || e.code==='KeyD') { keys.right=true; e.preventDefault(); }
@@ -450,7 +436,6 @@
   bindHold('btnRight','right');
   bindHold('btnFire','fire');
 
-  // Drag on canvas
   let pointerX = null;
   canvas.addEventListener('pointerdown', (e)=>{ pointerX = e.clientX; if(!running) return; });
   canvas.addEventListener('pointermove', (e)=>{
@@ -469,5 +454,4 @@
 </script>
 </body>
 </html>
-
 

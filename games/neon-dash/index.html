@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
-  <!-- Juego autocontenido (CSS y JS dentro). Mantén el botón "Volver al portal". -->
+
   <style>
     :root { --bg:#0a0914; --panel:#16132a; --panel-2:#1d1938; --line:#2a2648; --text:#f4f2ff; --muted:#b7b1da; --pink:#ff4d8d; --teal:#35e0c8; --violet:#7c5cff; --gold:#ffd166;
       --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-display:"Chakra Petch","DM Sans",system-ui,sans-serif; }
@@ -50,7 +50,7 @@
     .mute:hover { border-color:var(--teal); color:var(--teal); }
     .fullscreen-btn { width:44px; height:44px; font-size:1rem; color:var(--muted); cursor:pointer; background:transparent; border:2px solid #343055; display:inline-flex; align-items:center; justify-content:center; transition:color .2s,border-color .2s; }
     .fullscreen-btn:hover { border-color:var(--teal); color:var(--teal); }
-    /* fullscreen mode */
+
     .shell:fullscreen, .shell:-webkit-full-screen { max-width:100%; width:100%; min-height:100svh; padding:1rem; background:var(--bg); overflow:auto; justify-content:center; }
     .shell:fullscreen .cabinet, .shell:-webkit-full-screen .cabinet { flex:1; display:flex; flex-direction:column; }
     .shell:fullscreen .stage, .shell:-webkit-full-screen .stage { flex:1; display:flex; }
@@ -87,7 +87,7 @@
   <script>
 (function () {
   "use strict";
-  // --- sonido + pantalla completa (añadido) ---
+
   var _muteBtn = document.getElementById('mute');
   function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
@@ -96,7 +96,6 @@
   function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
   if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
   document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
-  // --- fin añadidos ---
 
   var W = 640, H = 360, GY = H - 72, PS = 30, PX = 110;
   var canvas = document.getElementById("lienzo"), ctx = canvas.getContext("2d");

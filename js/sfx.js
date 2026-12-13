@@ -1,4 +1,3 @@
-﻿/* SFX - sintetizador WebAudio pequeño (sin archivos externos) */
 (function () {
   'use strict';
   var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -95,13 +94,13 @@
     },
     toggle: function () { return api.setEnabled(!enabled); },
     initAudio: function () { ensure(); },
-    // UI
+
     hover: function () { beep({ freq: 520, dur: 0.045, type: 'square', vol: 0.035, sweep: 60 }); },
     click: function () { beep({ freq: 320, dur: 0.07, type: 'square', vol: 0.06, sweep: -80 }); },
     select: function () { beep({ freq: 660, dur: 0.07, type: 'square', vol: 0.05 }); beep({ freq: 990, dur: 0.09, type: 'square', vol: 0.045, delay: 0.05 }); },
     confirm: function () { beep({ freq: 440, dur: 0.08, type: 'square', vol: 0.06 }); beep({ freq: 660, dur: 0.08, type: 'square', vol: 0.06, delay: 0.07 }); beep({ freq: 880, dur: 0.14, type: 'square', vol: 0.06, delay: 0.14 }); },
     back: function () { beep({ freq: 280, dur: 0.09, type: 'square', vol: 0.05, sweep: -100 }); },
-    // gameplay
+
     shoot: function () { beep({ freq: 880, dur: 0.08, type: 'square', vol: 0.05, sweep: -500 }); noise({ dur: 0.04, vol: 0.04, filterFreq: 2000 }); },
     explosion: function () { noise({ dur: 0.28, vol: 0.18, filter: 'lowpass', filterFreq: 900 }); beep({ freq: 120, dur: 0.2, type: 'sawtooth', vol: 0.08, sweep: -70 }); },
     hit: function () { noise({ dur: 0.12, vol: 0.12, filter: 'lowpass', filterFreq: 700 }); beep({ freq: 160, dur: 0.1, type: 'square', vol: 0.06, sweep: -80 }); },

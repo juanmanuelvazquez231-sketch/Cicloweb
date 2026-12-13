@@ -51,7 +51,6 @@
     .shell:fullscreen .cabinet,.shell:-webkit-full-screen .cabinet,.game:fullscreen .cabinet,.game:-webkit-full-screen .cabinet{flex:1;display:flex;flex-direction:column}
     .shell:fullscreen .stage,.shell:-webkit-full-screen .stage,.game:fullscreen .stage,.game:-webkit-full-screen .stage{flex:1;display:flex}
     .shell:fullscreen canvas,.shell:-webkit-full-screen canvas,.game:fullscreen canvas,.game:-webkit-full-screen canvas{width:100%;height:auto;max-height:calc(100svh - 220px);object-fit:contain;margin:auto}
-    
 
     .overlay__eyebrow{margin:0;font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
     .hud__val{display:inline-block}
@@ -93,7 +92,7 @@
   <script src="../../js/sfx.js"></script>
 <script>
   (() => {
-    // --- sonido + pantalla completa (añadido) ---
+
     var _muteBtn = document.getElementById('mute');
     function _syncMute(){ if(!_muteBtn) return; var on = window.SFX && window.SFX.enabled; _muteBtn.textContent = on ? 'SON' : 'OFF'; _muteBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     if (_muteBtn) { _syncMute(); _muteBtn.addEventListener('click', function(){ if(window.SFX){ window.SFX.initAudio(); window.SFX.toggle(); _syncMute(); if(window.SFX.enabled) window.SFX.click(); } }); }
@@ -102,7 +101,6 @@
     function _toggleFs(){ if(!_shell) return; var d=document; var fs=d.fullscreenElement||d.webkitFullscreenElement; if(!fs){ var r=_shell.requestFullscreen||_shell.webkitRequestFullscreen; if(r) try{ r.call(_shell); }catch(e){} } else { var x=d.exitFullscreen||d.webkitExitFullscreen; if(x) try{ x.call(d); }catch(e){} } if(window.SFX) window.SFX.click(); }
     if (_fsBtn) _fsBtn.addEventListener('click', _toggleFs);
     document.addEventListener('keydown', function(e){ if(e.code==='KeyF' && !e.repeat){ var t=document.activeElement; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return; _toggleFs(); } });
-    // --- fin añadidos ---
 
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
@@ -343,5 +341,4 @@
   </script>
 </body>
 </html>
-
 

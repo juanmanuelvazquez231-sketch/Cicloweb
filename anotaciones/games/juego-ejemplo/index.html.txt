@@ -1,0 +1,32 @@
+Archivo: games/juego-ejemplo/index.html
+Comentarios extraídos: 9
+
+[línea 12]
+PLANTILLA DE JUEGO
+    Archivo 100% autocontenido (CSS y JS dentro): funciona igual en local, en Vercel
+    y con cleanUrls. Para crear otro juego: copia esta carpeta, conserva el botón
+    "Volver al portal" y sustituye el bloque LÓGICA DEL JUEGO.
+
+[línea 110]
+============ LÓGICA DEL JUEGO (sustituye este bloque en tus juegos) ============
+
+[línea 113]
+--- sonido + pantalla completa (añadido) ---
+
+[línea 122]
+--- fin añadidos ---
+
+[línea 207]
+Manzana con brillo
+
+[línea 218]
+Serpiente: de la cola a la cabeza, con degradado
+
+[línea 228]
+Ojos
+
+[línea 236]
+Partículas
+
+[línea 309]
+============ FIN DE LA LÓGICA DEL JUEGO ============

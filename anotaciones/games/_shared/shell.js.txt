@@ -1,0 +1,8 @@
+Archivo: games/_shared/shell.js
+Comentarios extraídos: 2
+
+[línea 35]
+ignore
+
+[línea 40]
+ignore

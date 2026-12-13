@@ -1,9 +1,3 @@
-﻿/*
- * CATÁLOGO DE JUEGOS
- * ------------------
- * Para añadir un juego, copia un bloque y ajusta los campos.
- * rutaHtml debe ser relativa (sin / inicial) para funcionar bien en Vercel con cleanUrls.
- */
 const JUEGOS = [
   {
     id: "duelo-ion",
