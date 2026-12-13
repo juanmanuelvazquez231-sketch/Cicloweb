@@ -29,18 +29,14 @@ REPOSITORIO
 Repo configurado como origin:
   https://github.com/juanmanuelvazquez231-sketch/Cicloweb.git
 
-Estado del push: PENDIENTE.
-GitHub responde "Repository not found". Suele significar una de dos:
-  a) El repositorio todavía no existe en la cuenta.
-  b) El repositorio es privado y este equipo no tiene credenciales
-     de esa cuenta (el helper de Git está configurado, pero no hay
-     sesión de GitHub válida ni token).
-Para desbloquearlo:
-  - Opción fácil: crea el repo "Cicloweb" público y vacío.
-  - Opción privada: inicia sesión con GitHub en este equipo
-    (Git Credential Manager) o facilita un token con permiso "repo".
-Comprobación rápida del estado:
-  git -C "C:\Users\zd007\Desktop\juegos ciclo" push -u origin main
+Estado del push: HECHO.
+  Rama main publicada (commit 421c133).
+  https://github.com/juanmanuelvazquez231-sketch/Cicloweb
+
+Nota: en este equipo hay dos cuentas de GitHub en el credential manager.
+La cuenta activa para el push es juanmanuelvazquez231-sketch. Si algún día
+vuelve a fallar con 403, ejecuta:
+  git credential-manager github login
 
 HECHO EN ESTA ENTREGA
 ---------------------
@@ -66,7 +62,7 @@ HECHO EN ESTA ENTREGA
 
 PENDIENTE INMEDIATO
 -------------------
-[ ] Dar acceso al repo Cicloweb (público o credenciales/token) y hacer el primer push.
+[x] Repo Cicloweb publicado en main (primer push hecho).
 [ ] Pegar 001_schema.sql y 002_seed_games.sql en Supabase.
 [ ] Rellenar js/supabase-config.js con URL + anon key.
 [ ] Desplegar en Vercel y comprobar el portal.
