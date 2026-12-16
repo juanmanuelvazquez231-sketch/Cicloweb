@@ -1,32 +1,243 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Reflejos | Sala de Juegos</title>
-  <meta name="theme-color" content="#0d060b">
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd27a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../_shared/arcade.css">
   <style>
-    :root{--bg:#0d060b;--ink:#fff;--muted:#b8aab3;--accent:#ffd27a;--surface:#1b0e17;--font:"Bricolage Grotesque",system-ui,sans-serif;}
-    *{box-sizing:border-box} body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font-family:var(--font);display:grid;place-items:center;padding:1.5rem}
-    .card{max-width:520px;width:100%;padding:2rem;background:var(--surface)}
-    .back{color:var(--muted);text-decoration:none;font-size:.95rem;display:inline-flex;min-height:44px;align-items:center}
-    .k{color:var(--muted);margin:2rem 0 .6rem;font-size:.9rem}
-    h1{font-size:clamp(2.6rem,9vw,4.8rem);line-height:.9;letter-spacing:-.04em;margin:0 0 1rem}
-    p{color:#d8cad2;line-height:1.6;margin:0 0 1.4rem;max-width:28ch}
-    .pill{display:inline-flex;align-items:center;min-height:48px;padding:.8rem 1.2rem;background:var(--accent);color:#0d060b;text-decoration:none;font-weight:600}
+    :root { --accent: #ffd27a; }
+    .shell { --w: 760px; }
+    .title-dot { background: var(--accent); }
+    .reaction-stage {
+      min-height: min(56svh, 480px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: .8rem; padding: 2rem; text-align: center; cursor: pointer;
+      user-select: none; -webkit-user-select: none; touch-action: manipulation;
+      background: #1a1733; border: 0; width: 100%; color: var(--ink);
+      transition: background-color .12s ease;
+    }
+    .reaction-stage:focus-visible { outline: 3px solid var(--teal); outline-offset: -6px; }
+    .reaction-stage[data-state="waiting"] { background: #7a1f2d; }
+    .reaction-stage[data-state="ready"] { background: #1f6a45; }
+    .reaction-stage[data-state="too-soon"] { background: #7a4a12; }
+    .reaction-stage[data-state="result"] { background: #1a2a4a; }
+    .reaction-stage__eyebrow {
+      margin: 0; font-family: var(--display); font-size: .82rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase; color: rgba(244,242,255,.75);
+    }
+    .reaction-stage__title {
+      margin: 0; font-family: var(--display); font-size: clamp(2.2rem, 8vw, 4.4rem);
+      line-height: .92; letter-spacing: -.02em;
+    }
+    .reaction-stage__text { margin: 0; color: #e6e1f7; max-width: 34ch; line-height: 1.6; font-size: 1rem; }
+    .reaction-stage__time {
+      margin: .2rem 0 0; font-family: var(--display); font-size: clamp(2.6rem, 9vw, 5rem);
+      font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--accent);
+    }
+    .reaction-actions { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; margin-top: .6rem; }
+    .ghost-btn {
+      padding: .75rem 1.1rem; min-height: 48px; border: 2px solid rgba(244,242,255,.35);
+      background: rgba(0,0,0,.15); color: var(--ink); cursor: pointer;
+      font: 700 .9rem var(--display); letter-spacing: .02em;
+    }
+    .ghost-btn:hover { border-color: rgba(244,242,255,.7); background: rgba(0,0,0,.25); }
+    .subtle { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.6; text-align: center; }
   </style>
 </head>
 <body>
-  <main class="card">
-    <a class="back" href="../../index.html">← Volver a la sala</a>
-    <p class="k">Próximamente</p>
-    <h1>Reflejos</h1>
-    <p>Mide tu reacción al milisegundo. Una señal, un clic, un tiempo.</p>
-    <a class="pill" href="../../index.html#juegos">Ver juegos disponibles</a>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html" aria-label="Volver a la sala">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Sala</span>
+        </a>
+        <h1><span class="title-dot" aria-hidden="true"></span>Reflejos</h1>
+      </div>
+      <div class="right">
+        <button class="mute" id="mute" type="button" aria-pressed="true" aria-label="Silenciar sonido">SON</button>
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats" style="--n:3">
+      <div class="stat"><span>Último</span><strong id="stat-last">—</strong></div>
+      <div class="stat"><span>Mejor</span><strong id="stat-best">—</strong></div>
+      <div class="stat"><span>Intentos</span><strong id="stat-tries">0</strong></div>
+    </div>
+
+    <div class="cabinet">
+      <div class="stage">
+        <button id="pad" class="reaction-stage" data-state="idle" type="button" aria-label="Zona de reacción">
+          <p class="reaction-stage__eyebrow" id="eyebrow">Test de reacción</p>
+          <h2 class="reaction-stage__title" id="title">Pulsa para empezar</h2>
+          <p class="reaction-stage__text" id="text">Cuando la pantalla se ponga verde, pulsa lo más rápido que puedas.</p>
+          <div class="reaction-stage__time" id="time" hidden>0 ms</div>
+          <div class="reaction-actions" id="actions">
+            <span class="ghost-btn" aria-hidden="true">Empezar</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <p class="subtle">También puedes usar <kbd>Espacio</kbd> o <kbd>Enter</kbd>. No pulses antes de tiempo.</p>
   </main>
-  <script src="../_shared/auto-fullscreen.js"></script>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
+  <script>
+  (() => {
+    const pad = document.getElementById('pad');
+    const eyebrow = document.getElementById('eyebrow');
+    const title = document.getElementById('title');
+    const text = document.getElementById('text');
+    const timeEl = document.getElementById('time');
+    const actions = document.getElementById('actions');
+    const statLast = document.getElementById('stat-last');
+    const statBest = document.getElementById('stat-best');
+    const statTries = document.getElementById('stat-tries');
+
+    const KEY = 'sala:reflejos:best';
+    let state = 'idle'; // idle | waiting | ready | too-soon | result
+    let timer = null;
+    let readyAt = 0;
+    let tries = 0;
+    let best = null;
+
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved !== null && saved !== '' && !Number.isNaN(Number(saved))) best = Number(saved);
+    } catch (e) {}
+
+    function syncStats(last) {
+      statLast.textContent = typeof last === 'number' ? last + ' ms' : '—';
+      statBest.textContent = typeof best === 'number' ? best + ' ms' : '—';
+      statTries.textContent = String(tries);
+    }
+
+    function setState(next, opts) {
+      state = next;
+      pad.dataset.state = next;
+      const o = opts || {};
+      eyebrow.textContent = o.eyebrow || '';
+      title.textContent = o.title || '';
+      text.textContent = o.message || '';
+      text.hidden = !o.message;
+      if (typeof o.ms === 'number') {
+        timeEl.hidden = false;
+        timeEl.textContent = o.ms + ' ms';
+      } else {
+        timeEl.hidden = true;
+      }
+      actions.innerHTML = o.action ? '<span class="ghost-btn" aria-hidden="true">' + o.action + '</span>' : '';
+    }
+
+    function clearTimer() {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+
+    function startWaiting() {
+      clearTimer();
+      setState('waiting', {
+        eyebrow: 'Espera...',
+        title: 'Todavía no',
+        message: 'Espera a que se ponga verde.',
+        action: ''
+      });
+      const delay = 1200 + Math.random() * 2600;
+      timer = setTimeout(() => {
+        timer = null;
+        readyAt = performance.now();
+        setState('ready', {
+          eyebrow: 'Ya',
+          title: '¡PULSA!',
+          message: 'Ahora.',
+          action: ''
+        });
+        if (window.SFX) { window.SFX.initAudio(); window.SFX.pick(); }
+      }, delay);
+    }
+
+    function handleTrigger() {
+      if (state === 'idle' || state === 'result' || state === 'too-soon') {
+        if (window.SFX) window.SFX.initAudio();
+        startWaiting();
+        return;
+      }
+
+      if (state === 'waiting') {
+        clearTimer();
+        setState('too-soon', {
+          eyebrow: 'Demasiado pronto',
+          title: 'Te has adelantado',
+          message: 'Espera a la señal verde antes de pulsar.',
+          action: 'Intentar otra vez'
+        });
+        if (window.SFX) { window.SFX.initAudio(); window.SFX.bump(); }
+        return;
+      }
+
+      if (state === 'ready') {
+        const ms = Math.max(1, Math.round(performance.now() - readyAt));
+        tries += 1;
+        const isBest = best === null || ms < best;
+        if (isBest) {
+          best = ms;
+          try { localStorage.setItem(KEY, String(best)); } catch (e) {}
+        }
+        syncStats(ms);
+        const rating = ms < 180 ? 'Reacción brutal.' : ms < 250 ? 'Muy rápido.' : ms < 350 ? 'Buen reflejo.' : 'Se puede mejorar.';
+        setState('result', {
+          eyebrow: isBest ? 'Nuevo récord' : 'Tu tiempo',
+          title: rating,
+          message: isBest ? 'Has marcado tu mejor marca.' : 'Pulsa para intentarlo otra vez.',
+          ms: ms,
+          action: 'Repetir'
+        });
+        if (window.SFX) { window.SFX.initAudio(); window.SFX.point(); }
+      }
+    }
+
+    pad.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      handleTrigger();
+    });
+
+    pad.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleTrigger();
+      }
+    });
+
+    // Also allow space/enter globally when not in a form control.
+    document.addEventListener('keydown', function (e) {
+      if (e.repeat) return;
+      const t = e.target;
+      const tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A' || (t && t.isContentEditable)) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        handleTrigger();
+      }
+    });
+
+    syncStats();
+    setState('idle', {
+      eyebrow: 'Test de reacción',
+      title: 'Pulsa para empezar',
+      message: 'Cuando la pantalla se ponga verde, pulsa lo más rápido que puedas.',
+      action: 'Empezar'
+    });
+  })();
+  </script>
 </body>
 </html>

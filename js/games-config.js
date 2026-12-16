@@ -1,4 +1,4 @@
-const JUEGOS = [
+﻿const JUEGOS = [
   {
     id: "duelo-ion",
     titulo: "Duelo Ion",
@@ -74,7 +74,7 @@ const JUEGOS = [
   {
     id: "snake",
     titulo: "Snake",
-    descripcion: "Come, crece y no techoices. Cada manzana acelera la partida.",
+    descripcion: "Come, crece y no choques. Cada manzana acelera la partida.",
     categoria: "Arcade",
     rutaHtml: "games/juego-ejemplo/index.html",
     estado: "disponible",
@@ -123,43 +123,65 @@ const JUEGOS = [
   },
   {
     "id": "memoria",
-    titulo: "Memoria Duelo",
-    descripcion: "Duelo local de memoria para dos jugadores: encontrad parejas y sumad más que el rival.",
-    categoria: "Puzzle",
-    rutaHtml: "games/memoria/index.html",
-    estado: "disponible",
-    color: "#b89cff",
-    destacable: "Acierta y repites turno. Primer duelo al mejor recuerdo.",
-    jugadores: 2
+    "titulo": "Memoria Duelo",
+    "descripcion": "Duelo local de memoria para dos jugadores: encontrad parejas y sumad más que el rival.",
+    "categoria": "Puzzle",
+    "rutaHtml": "games/memoria/index.html",
+    "estado": "disponible",
+    "color": "#b89cff",
+    "destacable": "Acierta y repites turno. Primer duelo al mejor recuerdo.",
+    "jugadores": 2
   },
   {
     "id": "reflejos",
-    titulo: "Reflejos",
-    descripcion: "Pulsa justo cuando cambie la señal. Mide tu tiempo de reacción.",
-    categoria: "Habilidad",
-    rutaHtml: "games/reflejos/index.html",
-    estado: "proximamente",
-    color: "#ffd27a",
-    destacable: "Reacciona antes de que sea tarde."
+    "titulo": "Reflejos",
+    "descripcion": "Pulsa justo cuando cambie la señal. Mide tu tiempo de reacción.",
+    "categoria": "Habilidad",
+    "rutaHtml": "games/reflejos/index.html",
+    "estado": "disponible",
+    "color": "#ffd27a",
+    "destacable": "Reacciona antes de que sea tarde."
   },
   {
     "id": "apilador",
-    titulo: "Apilador",
-    descripcion: "Apila bloques con precisión milimétrica. Cuanto más alto, mejor.",
-    categoria: "Habilidad",
-    rutaHtml: "games/apilador/index.html",
-    estado: "proximamente",
-    color: "#7ad6ff",
-    destacable: "Coloca el bloque perfecto."
+    "titulo": "Apilador",
+    "descripcion": "Apila bloques con precisión milimétrica. Cuanto más alto, mejor.",
+    "categoria": "Habilidad",
+    "rutaHtml": "games/apilador/index.html",
+    "estado": "disponible",
+    "color": "#7ad6ff",
+    "destacable": "Coloca el bloque perfecto."
   },
   {
     "id": "futbol",
-    titulo: "Adivina el Jugador",
-    descripcion: "Adivina el nombre del jugador famoso con 3 pistas: equipo, edad y posición.",
-    categoria: "Deportes",
-    rutaHtml: "games/futbol/index.html",
-    estado: "disponible",
-    color: "#ffd166",
-    destacable: "3 pistas, 3 intentos. ¿Conoces al jugador?"
+    "titulo": "Adivina el Jugador",
+    "descripcion": "Adivina el futbolista con las pistas. Escribe el nombre antes de quedarte sin intentos.",
+    "categoria": "Deportes",
+    "rutaHtml": "games/futbol/index.html",
+    "estado": "disponible",
+    "color": "#7CFF6B",
+    "destacable": "Elige dificultad y pide pistas. ¿Lo sacas?"
+  },
+  {
+    "id": "futbol-1v1",
+    "titulo": "Fútbol 1v1",
+    "descripcion": "Partido rápido de fútbol para dos: empuja el balón, chuta y marca más goles.",
+    "categoria": "Deportes",
+    "rutaHtml": "games/futbol-1v1/index.html",
+    "estado": "disponible",
+    "color": "#7CFF6B",
+    "destacable": "2 minutos, 2 jugadores, 1 ganador.",
+    "jugadores": 2
+  },
+  {
+    "id": "air-hockey",
+    "titulo": "Air Hockey",
+    "descripcion": "Mesa de air hockey para dos jugadores. Golpea el disco y defiende tu portería.",
+    "categoria": "Arcade",
+    "rutaHtml": "games/air-hockey/index.html",
+    "estado": "disponible",
+    "color": "#35e0c8",
+    "destacable": "Primero a 7 goles se lleva la mesa.",
+    "jugadores": 2
   }
 ];

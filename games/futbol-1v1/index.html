@@ -1,0 +1,530 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fútbol 1v1 | Sala de Juegos</title>
+  <meta name="theme-color" content="#0a0914">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237CFF6B'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../_shared/arcade.css">
+  <style>
+    :root { --accent: #7CFF6B; --p1: #35e0c8; --p2: #ff6b9d; }
+    .shell { --w: 1080px; }
+    .title-dot { background: var(--accent); }
+    .stage canvas { width: 100%; height: auto; display: block; background: #0d2b1d; touch-action: none; }
+    .hud2 { display:grid; grid-template-columns: 1fr auto 1fr; gap:10px; align-items:stretch; }
+    .team { padding:.75rem 1rem; background:var(--panel); border:2px solid var(--line); min-width:0; }
+    .team span { display:block; font-family:var(--display); font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:.2rem; }
+    .team strong { font-family:var(--display); font-size:clamp(1.5rem,3vw,2.2rem); line-height:1; }
+    .team--p1 strong { color: var(--p1); }
+    .team--p2 { text-align:right; }
+    .team--p2 strong { color: var(--p2); }
+    .mid { padding:.75rem 1rem; background:#100e20; border:2px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:140px; }
+    .mid__label { font-family:var(--display); font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+    .mid__score { font-family:var(--display); font-size:clamp(1.8rem,4vw,2.8rem); font-weight:700; line-height:1; letter-spacing:.04em; margin-top:.2rem; }
+    .mid__timer { font-family:var(--display); font-size:.9rem; font-weight:700; color:var(--yellow); margin-top:.35rem; letter-spacing:.06em; }
+    .goal-banner {
+      position:absolute; left:50%; top:16%; transform:translate(-50%,-10px);
+      padding:.7rem 1.4rem; background:rgba(10,9,20,.85); border:2px solid var(--accent);
+      font-family:var(--display); font-size:clamp(1.4rem,4vw,2.4rem); font-weight:700; letter-spacing:.06em;
+      color:var(--accent); z-index:4; pointer-events:none; opacity:0; transition:opacity .15s, transform .15s;
+      text-shadow:0 0 24px rgba(124,255,107,.35);
+    }
+    .goal-banner.show { opacity:1; transform:translate(-50%,0); }
+    .controls-help { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-top:.2rem; }
+    .ctrl { padding:.8rem 1rem; background:var(--panel); border:2px solid var(--line); font-size:.86rem; color:var(--muted); line-height:1.7; }
+    .ctrl b { color:var(--ink); font-family:var(--display); }
+    .ctrl--p1 b { color:var(--p1); }
+    .ctrl--p2 b { color:var(--p2); }
+    @media (max-width: 700px) {
+      .hud2 { grid-template-columns: 1fr 1fr; }
+      .mid { grid-column: span 2; order:-1; }
+      .team--p2 { text-align:left; }
+      .controls-help { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html" aria-label="Volver a la sala">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Sala</span>
+        </a>
+        <h1><span class="title-dot" aria-hidden="true"></span>Fútbol 1v1</h1>
+      </div>
+      <div class="right">
+        <button class="mute" id="mute" type="button" aria-pressed="true" aria-label="Silenciar sonido">SON</button>
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud2">
+      <div class="team team--p1"><span>Jugador 1</span><strong id="name1">AZUL</strong></div>
+      <div class="mid">
+        <span class="mid__label">Marcador</span>
+        <div class="mid__score"><span id="score1">0</span> - <span id="score2">0</span></div>
+        <div class="mid__timer" id="timer">2:00</div>
+      </div>
+      <div class="team team--p2"><span>Jugador 2</span><strong id="name2">ROSA</strong></div>
+    </div>
+
+    <div class="cabinet">
+      <div class="stage" id="stage">
+        <canvas id="c" width="960" height="540" aria-label="Campo de fútbol 1v1" role="img"></canvas>
+        <div class="goal-banner" id="goalBanner">¡GOL!</div>
+        <div class="overlay" id="overlay">
+          <p class="overlay__eyebrow">2 jugadores · mismo teclado</p>
+          <h2 id="ovTitle">Fútbol 1v1</h2>
+          <p id="ovText">Marca más goles que tu rival antes de que se acabe el tiempo. Empuja el balón y dispara con potencia.</p>
+          <button class="btn" id="btn" type="button" style="background:#7CFF6B;color:#081406;">Jugar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-help">
+      <div class="ctrl ctrl--p1"><b>J1 (Azul)</b> · Mover: <b>W A S D</b> · Chute: <b>Espacio</b></div>
+      <div class="ctrl ctrl--p2"><b>J2 (Rosa)</b> · Mover: <b>Flechas</b> · Chute: <b>Enter</b></div>
+    </div>
+    <p class="hint">Primer jugador en sacar ventaja al final gana. Pulsa <kbd>F</kbd> para pantalla completa.</p>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
+  <script>
+  (() => {
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ovTitle');
+    const ovText = document.getElementById('ovText');
+    const btn = document.getElementById('btn');
+    const score1El = document.getElementById('score1');
+    const score2El = document.getElementById('score2');
+    const timerEl = document.getElementById('timer');
+    const goalBanner = document.getElementById('goalBanner');
+
+    const W = canvas.width, H = canvas.height;
+    const GOAL_W = 18;
+    const GOAL_H = 170;
+    const GOAL_TOP = (H - GOAL_H) / 2;
+    const GOAL_BOTTOM = (H + GOAL_H) / 2;
+    const R = 22; // player radius
+    const BR = 13; // ball radius
+    const MATCH_TIME = 120; // seconds
+
+    const keys = {};
+    let p1, p2, ball, score1, score2, timeLeft, running, last, goalCooldown, particles, shake, rafId = 0;
+
+    function makePlayer(x, y, color, side) {
+      return { x, y, vx: 0, vy: 0, r: R, color, side, kickCd: 0, faceX: side === 'left' ? 1 : -1, faceY: 0 };
+    }
+
+    function resetPositions(scoredBy) {
+      p1.x = 180; p1.y = H / 2; p1.vx = 0; p1.vy = 0; p1.faceX = 1; p1.faceY = 0;
+      p2.x = W - 180; p2.y = H / 2; p2.vx = 0; p2.vy = 0; p2.faceX = -1; p2.faceY = 0;
+      ball.x = W / 2; ball.y = H / 2;
+      // give ball a little push toward the player who conceded
+      ball.vx = scoredBy === 1 ? -2.5 : scoredBy === 2 ? 2.5 : (Math.random() < 0.5 ? -2 : 2);
+      ball.vy = (Math.random() - 0.5) * 2;
+    }
+
+    function resetMatch() {
+      p1 = makePlayer(180, H / 2, '#35e0c8', 'left');
+      p2 = makePlayer(W - 180, H / 2, '#ff6b9d', 'right');
+      ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: BR };
+      score1 = 0; score2 = 0; timeLeft = MATCH_TIME;
+      running = false; goalCooldown = 0; particles = []; shake = 0;
+      score1El.textContent = '0'; score2El.textContent = '0';
+      timerEl.textContent = formatTime(timeLeft);
+      resetPositions(0);
+      overlay.hidden = false;
+      ovTitle.textContent = 'Fútbol 1v1';
+      ovText.textContent = 'Marca más goles que tu rival en 2 minutos. Chuta cerca del balón para darle potencia.';
+      btn.textContent = 'Jugar';
+      draw();
+    }
+
+    function formatTime(s) {
+      s = Math.max(0, Math.ceil(s));
+      const m = Math.floor(s / 60);
+      const ss = s % 60;
+      return m + ':' + String(ss).padStart(2, '0');
+    }
+
+    function start() {
+      if (timeLeft <= 0) resetMatch();
+      running = true;
+      goalCooldown = 0;
+      overlay.hidden = true;
+      last = performance.now();
+      if (window.SFX) { window.SFX.initAudio(); window.SFX.start(); }
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
+
+    function showGoal(text) {
+      goalBanner.textContent = text;
+      goalBanner.classList.add('show');
+      setTimeout(() => goalBanner.classList.remove('show'), 900);
+    }
+
+    function spawnGoalParticles(x, y, color) {
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 1.5 + Math.random() * 5;
+        particles.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 1, color, r: 2 + Math.random() * 4 });
+      }
+    }
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    function circleCircle(ax, ay, ar, bx, by, br, bounce) {
+      const dx = bx - ax, dy = by - ay;
+      const dist = Math.hypot(dx, dy) || 0.0001;
+      const minDist = ar + br;
+      if (dist < minDist) {
+        const nx = dx / dist, ny = dy / dist;
+        const overlap = minDist - dist;
+        const b = typeof bounce === 'number' ? bounce : 0.5;
+        // separate
+        ax -= nx * overlap * b;
+        ay -= ny * overlap * b;
+        bx += nx * overlap * (1 - b);
+        by += ny * overlap * (1 - b);
+        // relative velocity
+        return { ax, ay, bx, by, nx, ny, overlap };
+      }
+      return null;
+    }
+
+    function updatePlayer(p, up, down, left, right, kick) {
+      let ax = 0, ay = 0;
+      if (left) ax -= 1;
+      if (right) ax += 1;
+      if (up) ay -= 1;
+      if (down) ay += 1;
+      const len = Math.hypot(ax, ay) || 1;
+      if (ax || ay) { p.faceX = ax / len; p.faceY = ay / len; }
+      const accel = 0.75;
+      p.vx += (ax / len) * accel;
+      p.vy += (ay / len) * accel;
+      // friction
+      p.vx *= 0.88;
+      p.vy *= 0.88;
+      // cap
+      const speed = Math.hypot(p.vx, p.vy);
+      const max = 5.2;
+      if (speed > max) { p.vx = p.vx / speed * max; p.vy = p.vy / speed * max; }
+      p.x += p.vx;
+      p.y += p.vy;
+      // bounds (respect goals)
+      const minX = GOAL_W + p.r;
+      const maxX = W - GOAL_W - p.r;
+      p.x = clamp(p.x, minX, maxX);
+      p.y = clamp(p.y, p.r + 8, H - p.r - 8);
+
+      if (p.kickCd > 0) p.kickCd--;
+
+      // kick
+      if (kick && p.kickCd <= 0) {
+        const dx = ball.x - p.x;
+        const dy = ball.y - p.y;
+        const d = Math.hypot(dx, dy);
+        const reach = p.r + ball.r + 18;
+        if (d < reach) {
+          const nx = d ? dx / d : p.faceX;
+          const ny = d ? dy / d : p.faceY;
+          const power = 8.5;
+          ball.vx += nx * power + p.vx * 0.6;
+          ball.vy += ny * power + p.vy * 0.6;
+          p.kickCd = 18;
+          spawnGoalParticles(ball.x - nx * 10, ball.y - ny * 10, '#fff7a1');
+          if (window.SFX) window.SFX.hit();
+        } else {
+          // small whiff cooldown so space isn't spammy soundless
+          p.kickCd = 10;
+        }
+      }
+    }
+
+    function step(dt, realDt) {
+      if (!running || goalCooldown > 0) {
+        if (goalCooldown > 0) goalCooldown = Math.max(0, goalCooldown - realDt);
+        // still update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.02; if (p.life <= 0) particles.splice(i, 1);
+        }
+        if (shake > 0) shake *= 0.88;
+        return;
+      }
+
+      timeLeft -= realDt;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        timerEl.textContent = formatTime(timeLeft);
+        endMatch();
+        return;
+      }
+      timerEl.textContent = formatTime(timeLeft);
+
+      updatePlayer(p1, keys['KeyW'], keys['KeyS'], keys['KeyA'], keys['KeyD'], keys['Space']);
+      updatePlayer(p2, keys['ArrowUp'], keys['ArrowDown'], keys['ArrowLeft'], keys['ArrowRight'], keys['Enter']);
+
+      // Ball physics
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      ball.vx *= 0.985;
+      ball.vy *= 0.985;
+      const bSpeed = Math.hypot(ball.vx, ball.vy);
+      const maxBall = 10.5;
+      if (bSpeed > maxBall) { ball.vx = ball.vx / bSpeed * maxBall; ball.vy = ball.vy / bSpeed * maxBall; }
+
+      // Ball vs top/bottom
+      if (ball.y - ball.r < 8) { ball.y = 8 + ball.r; ball.vy *= -0.85; }
+      if (ball.y + ball.r > H - 8) { ball.y = H - 8 - ball.r; ball.vy *= -0.85; }
+
+      // Ball vs side walls (outside goal mouth)
+      if (ball.x - ball.r < GOAL_W) {
+        if (ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM) {
+          // GOAL for P2
+          score2++; score2El.textContent = String(score2); goal('¡GOL DE ROSA!', p2.color, 2);
+          return;
+        } else {
+          ball.x = GOAL_W + ball.r; ball.vx *= -0.85;
+        }
+      }
+      if (ball.x + ball.r > W - GOAL_W) {
+        if (ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM) {
+          score1++; score1El.textContent = String(score1); goal('¡GOL DE AZUL!', p1.color, 1);
+          return;
+        } else {
+          ball.x = W - GOAL_W - ball.r; ball.vx *= -0.85;
+        }
+      }
+
+      // Player-ball collisions
+      [p1, p2].forEach(p => {
+        const res = circleCircle(p.x, p.y, p.r, ball.x, ball.y, ball.r, 0.35);
+        if (res) {
+          p.x = res.ax; p.y = res.ay; ball.x = res.bx; ball.y = res.by;
+          // transfer velocity along normal
+          const relV = (ball.vx - p.vx) * res.nx + (ball.vy - p.vy) * res.ny;
+          if (relV < 0) {
+            const impulse = -(1.2) * relV;
+            ball.vx += impulse * res.nx;
+            ball.vy += impulse * res.ny;
+            p.vx -= impulse * res.nx * 0.25;
+            p.vy -= impulse * res.ny * 0.25;
+          }
+        }
+      });
+
+      // Player-player collision
+      const pp = circleCircle(p1.x, p1.y, p1.r, p2.x, p2.y, p2.r, 0.5);
+      if (pp) {
+        p1.x = pp.ax; p1.y = pp.ay; p2.x = pp.bx; p2.y = pp.by;
+        // simple velocity swap along normal
+        const v1n = p1.vx * pp.nx + p1.vy * pp.ny;
+        const v2n = p2.vx * pp.nx + p2.vy * pp.ny;
+        const diff = v1n - v2n;
+        p1.vx -= diff * pp.nx * 0.6;
+        p1.vy -= diff * pp.ny * 0.6;
+        p2.vx += diff * pp.nx * 0.6;
+        p2.vy += diff * pp.ny * 0.6;
+      }
+
+      // particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.02; if (p.life <= 0) particles.splice(i, 1);
+      }
+      if (shake > 0) shake *= 0.88;
+    }
+
+    function goal(text, color, scorer) {
+      showGoal(text);
+      spawnGoalParticles(ball.x, ball.y, color);
+      spawnGoalParticles(ball.x, ball.y, '#ffffff');
+      shake = 10;
+      goalCooldown = 0.9; // seconds pause (wall clock)
+      running = true; // keep loop but paused logic
+      if (window.SFX) window.SFX.goal();
+      resetPositions(scorer);
+    }
+
+    function endMatch() {
+      running = false;
+      const tie = score1 === score2;
+      const p1Win = score1 > score2;
+      ovTitle.textContent = tie ? 'Empate' : (p1Win ? 'Gana Azul' : 'Gana Rosa');
+      ovText.textContent = tie
+        ? `Empate ${score1} - ${score2}. ¡Revancha!`
+        : `Resultado final: ${score1} - ${score2}. ${p1Win ? 'Jugador 1 se lleva la victoria.' : 'Jugador 2 se lleva la victoria.'}`;
+      btn.textContent = 'Revancha';
+      overlay.hidden = false;
+      if (window.SFX) window.SFX.win();
+    }
+
+    function drawField() {
+      ctx.save();
+      if (shake > 0.5) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+      // grass
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1a5a3a');
+      g.addColorStop(1, '#0f3d28');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // stripes
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let x = 0; x < W; x += 80) {
+        if ((x / 80) % 2 === 0) ctx.fillRect(x, 0, 40, H);
+      }
+
+      // border
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(GOAL_W, 8, W - GOAL_W * 2, H - 16);
+
+      // mid line
+      ctx.beginPath(); ctx.moveTo(W/2, 8); ctx.lineTo(W/2, H-8); ctx.stroke();
+      // center circle
+      ctx.beginPath(); ctx.arc(W/2, H/2, 70, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W/2, H/2, 4, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+
+      // areas
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.strokeRect(GOAL_W, H/2 - 120, 110, 240);
+      ctx.strokeRect(W - GOAL_W - 110, H/2 - 120, 110, 240);
+      ctx.strokeRect(GOAL_W, H/2 - 60, 50, 120);
+      ctx.strokeRect(W - GOAL_W - 50, H/2 - 60, 50, 120);
+
+      // goals
+      ctx.fillStyle = 'rgba(53,224,200,0.18)';
+      ctx.fillRect(0, GOAL_TOP, GOAL_W, GOAL_H);
+      ctx.fillStyle = 'rgba(255,107,157,0.18)';
+      ctx.fillRect(W - GOAL_W, GOAL_TOP, GOAL_W, GOAL_H);
+      ctx.strokeStyle = '#35e0c8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(0, GOAL_TOP, GOAL_W, GOAL_H);
+      ctx.strokeStyle = '#ff6b9d';
+      ctx.strokeRect(W - GOAL_W, GOAL_TOP, GOAL_W, GOAL_H);
+
+      // goal nets
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 8; i++) {
+        const yy = GOAL_TOP + (i * GOAL_H / 7);
+        ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(GOAL_W, yy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W-GOAL_W, yy); ctx.lineTo(W, yy); ctx.stroke();
+      }
+
+      drawPlayer(p1);
+      drawPlayer(p2);
+      drawBall();
+
+      // particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function drawPlayer(p) {
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(p.x + 3, p.y + 4, p.r, p.r * 0.85, 0, 0, Math.PI*2); ctx.fill();
+      // body
+      const grad = ctx.createRadialGradient(p.x - 6, p.y - 6, 4, p.x, p.y, p.r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.25, p.color);
+      grad.addColorStop(1, p.color);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // direction indicator
+      ctx.fillStyle = 'rgba(10,9,20,0.5)';
+      ctx.beginPath();
+      ctx.arc(p.x + p.faceX * 8, p.y + p.faceY * 8, 5, 0, Math.PI*2);
+      ctx.fill();
+      // kick ring
+      if (p.kickCd > 10) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 8, 0, Math.PI*2); ctx.stroke();
+      }
+    }
+
+    function drawBall() {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(ball.x + 3, ball.y + 4, ball.r, ball.r * 0.8, 0, 0, Math.PI*2); ctx.fill();
+      const grad = ctx.createRadialGradient(ball.x - 4, ball.y - 4, 2, ball.x, ball.y, ball.r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#d7d2cf');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#7a7673';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // simple pentagon-ish marks
+      ctx.fillStyle = '#5a5654';
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5 - Math.PI/2;
+        ctx.beginPath();
+        ctx.arc(ball.x + Math.cos(a) * 5, ball.y + Math.sin(a) * 5, 2.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+
+    function draw() { drawField(); }
+
+    function loop(ts) {
+      const realDt = Math.max(0, (ts - last) / 1000);
+      const dt = Math.min(0.033, realDt);
+      last = ts;
+      step(dt, realDt);
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Input
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(e.code)) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+      }
+      if ((e.code === 'Space' || e.code === 'Enter') && !running && timeLeft > 0 && overlay && !overlay.hidden) {
+        // handled by button focus too, but convenient
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    btn.addEventListener('click', (e) => { e.preventDefault(); start(); });
+
+    // allow starting with Enter/Space when overlay visible
+    document.addEventListener('keydown', (e) => {
+      if (!overlay.hidden && (e.code === 'Enter' || e.code === 'Space')) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'BUTTON' || tag === 'A') return;
+        e.preventDefault();
+        start();
+      }
+    });
+
+    resetMatch();
+  })();
+  </script>
+</body>
+</html>
