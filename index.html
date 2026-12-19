@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sala de Juegos | Arcade en tu navegador</title>
   <meta name="description" content="Minijuegos arcade gratis en tu navegador. Sin descargas, sin registro. Elige un juego y empieza a jugar.">
-  <meta name="theme-color" content="#0a0914">
+  <meta name="theme-color" content="#09071a">
   <meta property="og:title" content="Sala de Juegos">
   <meta property="og:description" content="Minijuegos arcade gratis en tu navegador. Sin descargas, sin registro.">
   <meta property="og:type" content="website">
@@ -17,6 +17,12 @@
 </head>
 <body>
   <a class="skip-link" href="#juegos">Saltar a los juegos</a>
+
+  <div class="bg-fx" aria-hidden="true">
+    <span class="bg-fx__glow bg-fx__glow--a"></span>
+    <span class="bg-fx__glow bg-fx__glow--b"></span>
+    <span class="bg-fx__grid"></span>
+  </div>
 
   <header class="hero" id="inicio">
     <div class="hero__top">
@@ -39,64 +45,81 @@
       </div>
     </div>
 
-    <div class="hero__center">
-      <h1 class="hero__title">SALA<br>ARCADE</h1>
-      <p class="hero__lead">Minijuegos gratis en tu navegador. Sin descargas, sin registro.</p>
-      <div class="hero__actions">
-        <a class="btn-play" href="#juegos">
-          <span class="btn-play__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="7,4.5 20,12 7,19.5"/></svg>
-          </span>
-          Jugar ahora
-        </a>
-        <div class="hero__meta" aria-label="Características">
-        <span class="hero__meta-item"><span class="hero__meta-dot" aria-hidden="true"></span>Sin descargas</span>
-        <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--cyan" aria-hidden="true"></span>Juega en el navegador</span>
-        <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--yellow" aria-hidden="true"></span>Teclado y móvil</span>
-        <span class="hero__meta-item"><span class="hero__meta-dot" aria-hidden="true" style="background:var(--lime)"></span><span id="resumen-hero">15 juegos</span></span>
-      </div>
-      </div>
-    </div>
-
-    <div class="hero__machine" aria-hidden="true">
-      <div class="machine">
-        <div class="machine__screen">
-          <div class="machine__scanlines"></div>
-          <div class="machine__content">
-            <div class="machine__score">Puntos <span>001280</span></div>
-            <div class="machine__game">
-              <div class="machine__snake">
-                <span></span><span></span><span></span><span></span><span></span><span class="head"></span>
-              </div>
-              <div class="machine__food"></div>
-            </div>
-            <div class="machine__status"><span class="machine__status-dot"></span><span>Listo</span></div>
+    <div class="hero__inner">
+      <div class="hero__center">
+        <p class="hero__eyebrow-text"><span class="hero__eyebrow-pill">ARCADE ONLINE</span><span class="hero__eyebrow-line">gratis · navegador · sin descargas</span></p>
+        <h1 class="hero__title">
+          <span class="hero__title-line">SALA</span>
+          <span class="hero__title-line hero__title-line--accent">ARCADE</span>
+        </h1>
+        <p class="hero__lead">Elige un juego, pulsa start y a romper récords. <span class="hero__lead-soft">Sin instalar nada.</span></p>
+        <div class="hero__actions">
+          <a class="btn-play" href="#juegos">
+            <span class="btn-play__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="7,4.5 20,12 7,19.5"/></svg>
+            </span>
+            <span>JUGAR AHORA</span>
+          </a>
+          <div class="hero__meta" aria-label="Características">
+            <span class="hero__meta-item"><span class="hero__meta-dot" aria-hidden="true"></span>Sin descargas</span>
+            <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--cyan" aria-hidden="true"></span>Juega en el navegador</span>
+            <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--yellow" aria-hidden="true"></span>Teclado y móvil</span>
+            <span class="hero__meta-item"><span class="hero__meta-dot hero__meta-dot--lime" aria-hidden="true"></span><span id="resumen-hero">18 juegos</span></span>
           </div>
         </div>
-        <div class="machine__controls">
-          <span class="machine__stick"></span>
-          <span class="machine__btn machine__btn--a"></span>
-          <span class="machine__btn machine__btn--b"></span>
+      </div>
+
+      <div class="hero__machine" aria-hidden="true">
+        <div class="machine">
+          <div class="machine__marquee">
+            <span class="machine__marquee-led"></span>
+            <span class="machine__marquee-text">PRESS START</span>
+            <span class="machine__marquee-led"></span>
+          </div>
+          <div class="machine__screen">
+            <div class="machine__scanlines"></div>
+            <div class="machine__content">
+              <div class="machine__score">PUNTOS <span>001280</span></div>
+              <div class="machine__game">
+                <div class="machine__snake">
+                  <span></span><span></span><span></span><span></span><span></span><span class="head"></span>
+                </div>
+                <div class="machine__food"></div>
+              </div>
+              <div class="machine__status"><span class="machine__status-dot"></span><span>READY PLAYER 1</span></div>
+            </div>
+          </div>
+          <div class="machine__controls">
+            <span class="machine__stick"></span>
+            <div class="machine__buttons">
+              <span class="machine__btn machine__btn--a"></span>
+              <span class="machine__btn machine__btn--b"></span>
+            </div>
+          </div>
         </div>
+        <p class="machine__caption">inserta moneda imaginaria y juega</p>
       </div>
     </div>
   </header>
+
   <div class="ticker" aria-hidden="true">
     <div class="ticker__track">
-      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">ARCADE</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">SHOOTER</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">SUMO NEON</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">DUELO ION</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">2 JUGADORES</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">ARCADE</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">SHOOTER</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">SUMO NEON</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">DUELO ION</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">2 JUGADORES</span><span class="ticker__sep" aria-hidden="true"></span>
-      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep" aria-hidden="true"></span>
+      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--pink">ARCADE</span><span class="ticker__sep"></span>
+      <span class="ticker__item">SNAKE</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--cyan">2 JUGADORES</span><span class="ticker__sep"></span>
+      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--yellow">HIGH SCORE</span><span class="ticker__sep"></span>
+      <span class="ticker__item">PUZZLES</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--pink">CARRERAS</span><span class="ticker__sep"></span>
+      <span class="ticker__item">INSERT COIN</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--pink">ARCADE</span><span class="ticker__sep"></span>
+      <span class="ticker__item">SNAKE</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--cyan">2 JUGADORES</span><span class="ticker__sep"></span>
+      <span class="ticker__item">NUEVA PARTIDA</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--yellow">HIGH SCORE</span><span class="ticker__sep"></span>
+      <span class="ticker__item">PUZZLES</span><span class="ticker__sep"></span>
+      <span class="ticker__item ticker__item--pink">CARRERAS</span><span class="ticker__sep"></span>
     </div>
   </div>
 
@@ -106,24 +129,26 @@
     <div class="showcase__inner">
       <div class="showcase__head">
         <div>
-          <h2 class="section-title" id="juegos-title">Elige tu juego</h2>
+          <p class="section-kicker">Catálogo</p>
+          <h2 class="section-title" id="juegos-title">Elige tu <span class="section-title__accent">juego</span></h2>
         </div>
-        <div class="catalog__head-row"><p class="section-note">Pasa el ratón por un juego o tócalo para ver la vista previa.</p><p class="catalog__aside">Duelo Ion, Sumo Neon y Memoria Duelo: tres formas de jugar de dos en dos.</p></div>
+        <div class="catalog__head-row">
+          <p class="section-note">Pasa el ratón o toca un juego para ver la preview.</p>
+          <p class="catalog__aside"><span class="catalog__aside-badge">2P</span> Duelo Ion, Sumo Neon, Memoria, Fútbol 1v1 y Air Hockey van de dos.</p>
+        </div>
       </div>
 
       <div class="showcase__controls">
         <label class="search" for="buscador">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16.5 16.5 3.5 3.5"/></svg>
-          <input id="buscador" type="search" placeholder="Buscar juego" aria-label="Buscar juego" autocomplete="off" spellcheck="false">
+          <input id="buscador" type="search" placeholder="Buscar juego..." aria-label="Buscar juego" autocomplete="off" spellcheck="false">
         </label>
         <div id="filtros" class="filters" role="group" aria-label="Filtrar por categoría"></div>
       </div>
 
       <div class="showcase__layout">
         <div class="showcase__list">
-
           <div class="game-index" id="lista-juegos" aria-label="Lista de juegos">
-
           </div>
           <p id="vacio" class="empty" hidden>No hay juegos con ese nombre. Prueba con otra palabra o categoría.</p>
           <p class="showcase__count"><span id="resumen" aria-live="polite"></span></p>
@@ -137,7 +162,6 @@
               <span class="preview-frame__tag" id="preview-tag">Arcade</span>
             </div>
             <div class="preview-frame__screen" id="preview-screen">
-
             </div>
           </div>
           <div class="preview-meta">
@@ -164,7 +188,8 @@
       <figcaption class="arcade-strip__cap">Máquinas listas para otra ronda.</figcaption>
     </figure>
     <div class="arcade-strip__quote">
-      <p class="arcade-strip__text">Una partida.<br>Ahora mismo.</p>
+      <p class="arcade-strip__eyebrow">Modo arcade</p>
+      <p class="arcade-strip__text">Una partida.<br><span class="arcade-strip__text-glow">Ahora mismo.</span></p>
       <p class="arcade-strip__small">Funciona en el ordenador y en el móvil.</p>
     </div>
     <figure class="arcade-strip__photo arcade-strip__photo--c">
@@ -180,16 +205,20 @@
   <section class="stats" id="numeros" aria-labelledby="stats-title">
     <div class="stats__inner">
       <div class="stats__head">
+        <p class="section-kicker section-kicker--light">Stats</p>
         <h2 class="section-title section-title--light" id="stats-title">La sala en números</h2>
       </div>
       <div class="stats__tiles">
         <div class="stat-tile stat-tile--big">
-          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-juegos">15</span> <span class="stat-tile__label">juegos en la sala</span></p>
+          <p class="stat-tile__icon" aria-hidden="true">🎮</p>
+          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-juegos">18</span> <span class="stat-tile__label">juegos en la sala</span></p>
         </div>
         <div class="stat-tile stat-tile--mid">
-          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-disponibles">13</span> <span class="stat-tile__label">listos para jugar ahora</span></p>
+          <p class="stat-tile__icon" aria-hidden="true">⚡</p>
+          <p class="stat-tile__main"><span class="stat-tile__num" id="stat-disponibles">18</span> <span class="stat-tile__label">listos para jugar ahora</span></p>
         </div>
         <div class="stat-tile stat-tile--small">
+          <p class="stat-tile__icon" aria-hidden="true">🚀</p>
           <p class="stat-tile__main"><span class="stat-tile__num">0</span> <span class="stat-tile__label">descargas necesarias</span></p>
         </div>
       </div>
@@ -200,11 +229,12 @@
   <section class="big-cta" aria-labelledby="cta-title">
     <div class="big-cta__inner">
       <div>
-        <h2 class="big-cta__title" id="cta-title">Pulsa start</h2>
+        <p class="section-kicker">¿Listo?</p>
+        <h2 class="big-cta__title" id="cta-title">PULSA <span class="big-cta__title-accent">START</span></h2>
         <p class="big-cta__text">El catálogo crece poco a poco. Entra, elige un juego y rompe tu récord.</p>
       </div>
       <a class="big-cta__button" href="#juegos">
-        <span>Ir a los juegos</span>
+        <span>IR A LOS JUEGOS</span>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -214,7 +244,7 @@
   <footer class="site-footer" id="creditos">
     <div class="footer__inner">
       <div class="footer__brand">
-        <p class="footer__logo">SALA DE JUEGOS</p>
+        <p class="footer__logo"><span class="footer__logo-icon" aria-hidden="true">▶</span> SALA DE JUEGOS</p>
         <p class="footer__tag">Hecho con HTML, CSS y JavaScript. Sin descargas, sin registro.</p>
       </div>
       <div class="footer__cols">
@@ -260,4 +290,3 @@
   <script src="js/app.js"></script>
 </body>
 </html>
-

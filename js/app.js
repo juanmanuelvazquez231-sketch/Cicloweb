@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   "use strict";
 
   var ALL = "Todos";
@@ -26,7 +26,7 @@
   var previewFrame = document.getElementById("preview-frame");
 
   function normalize(s) {
-    return String(s || "")
+    return String(s || '')
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
@@ -361,6 +361,54 @@
       '</svg>';
   }
 
+  function previewFutbol1v1() {
+    return '' +
+      '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa de Fútbol 1v1">' +
+      '<rect width="400" height="300" fill="#0f3d28"/>' +
+      '<rect x="0" y="0" width="40" height="300" fill="rgba(255,255,255,0.03)"/>' +
+      '<rect x="80" y="0" width="40" height="300" fill="rgba(255,255,255,0.03)"/>' +
+      '<rect x="160" y="0" width="40" height="300" fill="rgba(255,255,255,0.03)"/>' +
+      '<rect x="240" y="0" width="40" height="300" fill="rgba(255,255,255,0.03)"/>' +
+      '<rect x="320" y="0" width="40" height="300" fill="rgba(255,255,255,0.03)"/>' +
+      '<rect x="18" y="18" width="364" height="264" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>' +
+      '<line x1="200" y1="18" x2="200" y2="282" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>' +
+      '<circle cx="200" cy="150" r="42" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>' +
+      '<circle cx="200" cy="150" r="4" fill="#fff"/>' +
+      '<rect x="18" y="95" width="44" height="110" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>' +
+      '<rect x="338" y="95" width="44" height="110" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>' +
+      '<rect x="0" y="115" width="18" height="70" fill="rgba(53,224,200,0.25)" stroke="#35e0c8" stroke-width="2"/>' +
+      '<rect x="382" y="115" width="18" height="70" fill="rgba(255,107,157,0.25)" stroke="#ff6b9d" stroke-width="2"/>' +
+      '<circle cx="120" cy="150" r="16" fill="#35e0c8" stroke="#fff" stroke-width="2"/>' +
+      '<circle cx="280" cy="150" r="16" fill="#ff6b9d" stroke="#fff" stroke-width="2"/>' +
+      '<circle cx="200" cy="150" r="10" fill="#f4f2ff" stroke="#8a8682" stroke-width="2"/>' +
+      '<text x="28" y="46" font-family="Chakra Petch, sans-serif" font-size="26" font-weight="700" fill="#35e0c8">1</text>' +
+      '<text x="360" y="46" font-family="Chakra Petch, sans-serif" font-size="26" font-weight="700" fill="#ff6b9d">0</text>' +
+      '<text x="200" y="46" font-family="Chakra Petch, sans-serif" font-size="12" fill="#d8efe4" text-anchor="middle">1:24</text>' +
+      '</svg>';
+  }
+
+  function previewAirHockey() {
+    return '' +
+      '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista previa de Air Hockey">' +
+      '<rect width="400" height="300" fill="#10162d"/>' +
+      '<rect x="18" y="18" width="364" height="264" rx="14" fill="none" stroke="#6a7ae8" stroke-width="4"/>' +
+      '<line x1="200" y1="18" x2="200" y2="282" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>' +
+      '<circle cx="200" cy="150" r="44" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3"/>' +
+      '<circle cx="200" cy="150" r="5" fill="rgba(255,255,255,0.6)"/>' +
+      '<path d="M18 110 A40 40 0 0 1 18 190" fill="none" stroke="rgba(53,224,200,0.6)" stroke-width="3"/>' +
+      '<path d="M382 110 A40 40 0 0 0 382 190" fill="none" stroke="rgba(255,107,157,0.6)" stroke-width="3"/>' +
+      '<rect x="4" y="118" width="14" height="64" fill="rgba(53,224,200,0.2)" stroke="#35e0c8" stroke-width="2"/>' +
+      '<rect x="382" y="118" width="14" height="64" fill="rgba(255,107,157,0.2)" stroke="#ff6b9d" stroke-width="2"/>' +
+      '<circle cx="120" cy="150" r="24" fill="#35e0c8" stroke="#fff" stroke-width="3"/>' +
+      '<circle cx="120" cy="150" r="10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>' +
+      '<circle cx="290" cy="165" r="24" fill="#ff6b9d" stroke="#fff" stroke-width="3"/>' +
+      '<circle cx="290" cy="165" r="10" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>' +
+      '<circle cx="200" cy="140" r="12" fill="#ffd166" stroke="#8a5a10" stroke-width="2"/>' +
+      '<text x="34" y="48" font-family="Chakra Petch, sans-serif" font-size="24" font-weight="700" fill="#35e0c8">3</text>' +
+      '<text x="352" y="48" font-family="Chakra Petch, sans-serif" font-size="24" font-weight="700" fill="#ff6b9d">2</text>' +
+      '<text x="200" y="286" font-family="Chakra Petch, sans-serif" font-size="12" fill="#b7b1da" text-anchor="middle">Primero a 7</text>' +
+      '</svg>';
+  }
   var PREVIEWS = {
     "duelo-ion": previewDuelo,
     "sumo-neon": previewSumo,
@@ -376,7 +424,9 @@
     "turbo-rush": previewTurbo,
     ladrillos: previewLadrillos,
     "2048": preview2048,
-    "neon-dash": previewNeonDash
+    "neon-dash": previewNeonDash,
+    "futbol-1v1": previewFutbol1v1,
+    "air-hockey": previewAirHockey
   };
 
   function renderPreview(game, animate) {
@@ -707,4 +757,5 @@
     init();
   }
 })();
+
 

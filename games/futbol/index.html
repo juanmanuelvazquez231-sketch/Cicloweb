@@ -1,138 +1,399 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Adivina el Jugador | Sala de Juegos</title>
   <meta name="theme-color" content="#0a0914">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff4d8d'/%3E%3Ctext x='16' y='22' font-size='20' text-anchor='middle' fill='white'%3E%E2%96%B6%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237CFF6B'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../_shared/arcade.css">
   <style>
-    :root{--bg:#0a0914;--panel:#16132a;--panel-2:#1d1938;--line:#2a2648;--ink:#f4f2ff;--muted:#b7b1da;--pink:#ff4d8d;--cyan:#35e0c8;--yellow:#ffd166;--font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:"Chakra Petch","DM Sans",system-ui,sans-serif;}
-    *{box-sizing:border-box}
-    html{color-scheme:dark}
-    body{margin:0;min-height:100svh;font-family:var(--font);color:var(--text);background-color:var(--bg)}
-    .container{max-width:720px;margin:auto;padding:1.5rem}
-    h1{margin:0 0 1rem;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:700;letter-spacing:.02em;}
-    .guess-box{border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:1.5rem 1rem;margin:1rem 0}
-    .hint{color:var(--muted);font-size:.9rem;margin:.5rem 0}
-    .btn{display:inline-block;padding:.7rem 1.4rem;font:700 .95rem var(--font-display);color:#140810;cursor:background:#fff;border:2px solid #343055;transition:transform .15s,border-color .15s,background .15s;margin:.2rem}
-    .btn:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px)}
-    .btn:focus{outline:3px solid var(--teal);outline-offset:3px}
-    .score{color:var(--muted);font-size:.85rem;margin:.3rem 0}
-    .clue{padding:.4rem .6rem;border-radius:4;margin:.3rem 0;background:var(--panel-2)}
-    .answer{margin-top:1.5rem;padding:1rem;background:var(--panel);border-radius:8;color:var(--teal);font-family:var(--display);min-height:44px;display:flex;align-items:center;justify-content:center}
-    .answer.reveal .name{animation:bounce .4s ease}
-    @keyframes bounce{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
-    .footnote{color:var(--muted);font-size:.75rem;margin-top:2rem}
+    :root { --accent: #7CFF6B; --accent2: #35e0c8; }
+    .shell { --w: 760px; }
+    .title-dot { background: var(--accent); }
+    .game-panel { padding: clamp(1rem, 3vw, 1.6rem); background: var(--panel); border: 2px solid var(--line); display: flex; flex-direction: column; gap: 1rem; }
+    .clues { display: grid; gap: .7rem; }
+    .clue { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; background: #100e20; border: 2px solid var(--line); min-height: 52px; }
+    .clue__icon { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; background: #1d1938; border: 2px solid #343055; font-size: 1rem; flex: 0 0 auto; }
+    .clue__label { display: block; font-family: var(--display); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .15rem; }
+    .clue__value { font-size: 1.05rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .clue.is-hidden .clue__value { color: #6f6993; font-weight: 500; }
+    .answer-row { display: flex; gap: .7rem; align-items: stretch; }
+    .answer-input {
+      flex: 1; min-width: 0; min-height: 52px; padding: .85rem 1rem;
+      font: 500 1rem var(--font); color: var(--ink); background: #0f0d1c;
+      border: 2px solid #3a3560; outline: none;
+    }
+    .answer-input::placeholder { color: #7f79a8; }
+    .answer-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,255,107,.12); }
+    .answer-input:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-send {
+      padding: .85rem 1.2rem; min-height: 52px; border: 0; cursor: pointer;
+      font: 700 .95rem var(--display); letter-spacing: .02em;
+      background: var(--accent); color: #081406; white-space: nowrap;
+      transition: transform .15s, background-color .15s;
+    }
+    .btn-send:hover { transform: translateY(-2px); background: #98ff8a; }
+    .btn-send:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .feedback {
+      min-height: 56px; padding: .9rem 1rem; border: 2px solid var(--line);
+      background: #100e20; color: var(--muted); display: flex; align-items: center;
+      line-height: 1.5; font-size: .95rem;
+    }
+    .feedback.is-ok { border-color: rgba(124,255,107,.45); color: #caffc2; background: rgba(124,255,107,.07); }
+    .feedback.is-bad { border-color: rgba(255,107,94,.4); color: #ffd2cd; background: rgba(255,107,94,.07); }
+    .feedback.is-warn { border-color: rgba(255,209,102,.4); color: #ffe9ad; background: rgba(255,209,102,.07); }
+    .game-actions { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+    .btn-secondary {
+      padding: .75rem 1.1rem; min-height: 48px; border: 2px solid #3a3560; background: transparent;
+      color: var(--muted); cursor: pointer; font: 700 .88rem var(--display); letter-spacing: .02em;
+      transition: color .15s, border-color .15s, transform .15s;
+    }
+    .btn-secondary:hover { color: var(--ink); border-color: var(--accent2); transform: translateY(-1px); }
+    .mini-note { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.6; }
+    .mini-note b { color: var(--ink); }
+    [hidden] { display: none !important; }
+    .difficulty { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .difficulty__label {
+      font-family: var(--display); font-size: .74rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: .2rem;
+    }
+    .diff-btn {
+      padding: .5rem .9rem; min-height: 38px; border: 2px solid #3a3560; background: #100e20;
+      color: var(--muted); cursor: pointer; font: 700 .82rem var(--display); letter-spacing: .02em;
+      transition: color .15s, border-color .15s, background-color .15s;
+    }
+    .diff-btn:hover { color: var(--ink); border-color: var(--accent2); }
+    .diff-btn.is-active { color: #081406; background: var(--accent); border-color: var(--accent); }
+    .clue.is-extra { border-color: rgba(124,255,107,.45); }
+    @media (max-width: 640px) {
+      .answer-row { flex-direction: column; }
+      .btn-send { width: 100%; }
+      .difficulty__label { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Adivina el Jugador</h1>
-    <div class="guess-box" id="game">
-      <p class="hint">Se muestran 3 pistas. Tienes 3 intentos.</p>
-      <div id="clues" style="display:none"></div>
-      <div id="answers" style="display:none"></div>
-      <button class="btn" id="startBtn">Empezar juego</button>
+  <main class="shell">
+    <div class="top">
+      <div class="top__left">
+        <a class="back" href="../../index.html" aria-label="Volver a la sala">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Sala</span>
+        </a>
+        <h1><span class="title-dot" aria-hidden="true"></span>Adivina el Jugador</h1>
+      </div>
+      <div class="right">
+        <button class="mute" id="mute" type="button" aria-pressed="true" aria-label="Silenciar sonido">SON</button>
+        <button class="fullscreen-btn" id="fullscreen-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="score" id="score">Intentos: <span id="attempts">3</span> | Aciertos: <span id="hits">0</span></div>
-    <div class="footnote">Basado en jugadores famosos de La Liga / Premier League</div>
-  </div>
 
+    <div class="stats" style="--n:3">
+      <div class="stat"><span>Ronda</span><strong id="stat-round">1</strong></div>
+      <div class="stat"><span>Intentos</span><strong id="stat-tries">3</strong></div>
+      <div class="stat"><span>Aciertos</span><strong id="stat-hits">0</strong></div>
+    </div>
+
+    <div class="cabinet">
+      <div class="stage">
+        <div class="game-panel">
+          <div class="difficulty" role="group" aria-label="Dificultad">
+            <span class="difficulty__label">Dificultad</span>
+            <button class="diff-btn is-active" type="button" data-level="facil" aria-pressed="true">Fácil</button>
+            <button class="diff-btn" type="button" data-level="normal" aria-pressed="false">Normal</button>
+            <button class="diff-btn" type="button" data-level="dificil" aria-pressed="false">Difícil</button>
+          </div>
+
+          <p class="mini-note" id="level-note">Lee las pistas y escribe el <b>nombre o apellido</b> del futbolista. Fácil: 3 pistas y 4 intentos. Puedes pedir pistas extra.</p>
+
+          <div class="clues" aria-label="Pistas">
+            <div class="clue" id="clue-box-team">
+              <span class="clue__icon" aria-hidden="true">🛡️</span>
+              <div>
+                <span class="clue__label">Equipo</span>
+                <div class="clue__value" id="clue-team">—</div>
+              </div>
+            </div>
+            <div class="clue" id="clue-box-country">
+              <span class="clue__icon" aria-hidden="true">🌍</span>
+              <div>
+                <span class="clue__label">Nacionalidad</span>
+                <div class="clue__value" id="clue-country">—</div>
+              </div>
+            </div>
+            <div class="clue" id="clue-box-pos">
+              <span class="clue__icon" aria-hidden="true">📍</span>
+              <div>
+                <span class="clue__label">Posición</span>
+                <div class="clue__value" id="clue-pos">—</div>
+              </div>
+            </div>
+            <div class="clue is-extra" id="clue-box-initial" hidden>
+              <span class="clue__icon" aria-hidden="true">🔤</span>
+              <div>
+                <span class="clue__label">Inicial del nombre</span>
+                <div class="clue__value" id="clue-initial">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="answer-row">
+            <input id="guess" class="answer-input" type="text" maxlength="40" placeholder="Escribe el nombre del jugador..." autocomplete="off" spellcheck="false" aria-label="Tu respuesta">
+            <button id="btn-guess" class="btn-send" type="button">Probar</button>
+          </div>
+
+          <div id="feedback" class="feedback" aria-live="polite">Pulsa "Probar" o Enter para responder.</div>
+
+          <div class="game-actions">
+            <button id="btn-hint" class="btn-secondary" type="button">Pedir pista</button>
+            <button id="btn-skip" class="btn-secondary" type="button">Saltar jugador</button>
+            <button id="btn-next" class="btn-secondary" type="button" style="display:none;">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">Consejo: vale con el <kbd>apellido</kbd> (por ejemplo, "Messi"). Difícil parte con 1 pista y 2 intentos; si te atascas, pulsa <kbd>Pedir pista</kbd>. Pulsa <kbd>F</kbd> para pantalla completa.</p>
+  </main>
+
+  <script src="../../js/sfx.js"></script>
+  <script src="../_shared/shell.js"></script>
   <script>
-  // Lista de jugadores con 3 pistas cada uno
-  const jugadores = [
-    { nombre: "Lamine Yamal", equipo: "FC Barcelona", edad: "16", posicion: "Delantero", img: "https://imgs.search.betimg.com/img/pub/53b/2e2/63b9e3a62b9e3a63b9e3a62b9e3a6c4/1200-1200" },
-    { nombre: "Jude Bellingham", equipo: "Real Madrid", edad: "20", posicion: "Centrocampista", img: "https://img.fifa.com/image/upload/fifa-com/players/1234567890/portrait" },
-    { nombre: "Vinicius Jr", equipo: "Real Madrid", edad: "23", posicion: "Delantero", img: "https://img.fifacdn.com/images/fifs/wsj/articles/2024/06/24/vinicius-jr-real-madrid-1200" },
-    { nombre: "Pedri", equipo: "FC Barcelona", edad: "21", posicion: "Centrocampista", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLhY1x1L4uZjK7dwV-JK0lRh5u4Wfq1lz5Q&s" },
-    { nombre: "Kylian Mbappé", equipo: "Real Madrid", edad: "25", posicion: "Delantero", img: "https://img.detik.com/media/visitor/2024/06/12/1725184311145_webp_600.webp" },
-    { nombre: "Erling Haaland", equipo: "FC Barcelona", edad: "24", posicion: "Delantero", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F230721083615-erling-haaland-file-photo.jpg&w=1920&q=75" },
-    { nombre: "David Alaba", equipo: "Real Madrid", edad: "31", posicion: "Defensa", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F221125111221-david-alaba-file-photo.jpg&w=1920&q=75" },
-    { nombre: "Andrey Lunin", equipo: "Real Madrid", edad: "25", posicion: "Portero", img: "https://a.clinicalmama.se/_next/image?url=https%3A%2F%2Fcdn.cnn.com%2Fcnnnext%2Fdam%2Fassets%2F230221101432-andrey-lunin-file-photo.jpg&w=1920&q=75" }
-  ];
+  (() => {
+    const PLAYERS = [
+      { name: "Lionel Messi", answers: ["messi", "lionel messi", "leo messi"], team: "Inter Miami", country: "Argentina", pos: "Delantero" },
+      { name: "Cristiano Ronaldo", answers: ["cristiano", "cristiano ronaldo", "ronaldo", "cr7"], team: "Al-Nassr", country: "Portugal", pos: "Delantero" },
+      { name: "Kylian Mbappé", answers: ["mbappe", "kylian mbappe", "kylian"], team: "Real Madrid", country: "Francia", pos: "Delantero" },
+      { name: "Erling Haaland", answers: ["haaland", "erling haaland", "erling"], team: "Manchester City", country: "Noruega", pos: "Delantero" },
+      { name: "Jude Bellingham", answers: ["bellingham", "jude bellingham", "jude"], team: "Real Madrid", country: "Inglaterra", pos: "Centrocampista" },
+      { name: "Vinícius Jr", answers: ["vinicius", "vinicius jr", "vini", "vini jr"], team: "Real Madrid", country: "Brasil", pos: "Extremo" },
+      { name: "Lamine Yamal", answers: ["lamine", "lamine yamal", "yamal"], team: "FC Barcelona", country: "España", pos: "Extremo" },
+      { name: "Pedri", answers: ["pedri", "pedri gonzalez"], team: "FC Barcelona", country: "España", pos: "Centrocampista" },
+      { name: "Robert Lewandowski", answers: ["lewandowski", "robert lewandowski", "lewy"], team: "FC Barcelona", country: "Polonia", pos: "Delantero" },
+      { name: "Harry Kane", answers: ["kane", "harry kane"], team: "Bayern Múnich", country: "Inglaterra", pos: "Delantero" },
+      { name: "Kevin De Bruyne", answers: ["de bruyne", "kevin de bruyne", "kdb", "bruyne"], team: "Manchester City", country: "Bélgica", pos: "Centrocampista" },
+      { name: "Mohamed Salah", answers: ["salah", "mohamed salah", "mo salah"], team: "Liverpool", country: "Egipto", pos: "Extremo" },
+      { name: "Virgil van Dijk", answers: ["van dijk", "virgil van dijk", "vandijk", "virgil"], team: "Liverpool", country: "Países Bajos", pos: "Defensa" },
+      { name: "Luka Modrić", answers: ["modric", "luka modric"], team: "Real Madrid", country: "Croacia", pos: "Centrocampista" },
+      { name: "Antoine Griezmann", answers: ["griezmann", "antoine griezmann", "grizi"], team: "Atlético de Madrid", country: "Francia", pos: "Delantero" },
+      { name: "Rodri", answers: ["rodri", "rodrigo hernandez"], team: "Manchester City", country: "España", pos: "Centrocampista" },
+      { name: "Bukayo Saka", answers: ["saka", "bukayo saka"], team: "Arsenal", country: "Inglaterra", pos: "Extremo" },
+      { name: "Neymar Jr", answers: ["neymar", "neymar jr"], team: "Santos", country: "Brasil", pos: "Delantero" },
+      { name: "Jan Oblak", answers: ["oblak", "jan oblak"], team: "Atlético de Madrid", country: "Eslovenia", pos: "Portero" },
+      { name: "Thibaut Courtois", answers: ["courtois", "thibaut courtois"], team: "Real Madrid", country: "Bélgica", pos: "Portero" }
+    ];
 
-  let actual = null;
-  let intentos = 0;
-  let aciertos = 0;
+    const LEVELS = {
+      facil:   { tries: 4, clues: ['team', 'country', 'pos'], note: 'Fácil: 3 pistas y 4 intentos.' },
+      normal:  { tries: 3, clues: ['team', 'country'], note: 'Normal: 2 pistas y 3 intentos.' },
+      dificil: { tries: 2, clues: ['team'], note: 'Difícil: 1 pista y 2 intentos.' }
+    };
+    const CLUE_KEYS = ['team', 'country', 'pos', 'initial'];
+    const CLUE_NAMES = { team: 'Equipo', country: 'Nacionalidad', pos: 'Posición', initial: 'Inicial' };
 
-  function ramdomJugador() {
-    actual = jugadores[Math.floor(Math.random() * jugadores.length)];
-    intentos = 3;
-    document.getElementById('attempts').textContent = intentos;
-    document.getElementById('hits').textContent = aciertos;
-    showClues();
-  }
+    const clueTeam = document.getElementById('clue-team');
+    const clueCountry = document.getElementById('clue-country');
+    const cluePos = document.getElementById('clue-pos');
+    const clueInitial = document.getElementById('clue-initial');
+    const guessInput = document.getElementById('guess');
+    const btnGuess = document.getElementById('btn-guess');
+    const btnHint = document.getElementById('btn-hint');
+    const btnSkip = document.getElementById('btn-skip');
+    const btnNext = document.getElementById('btn-next');
+    const levelNote = document.getElementById('level-note');
+    const diffBtns = Array.prototype.slice.call(document.querySelectorAll('.diff-btn'));
+    const feedback = document.getElementById('feedback');
+    const statRound = document.getElementById('stat-round');
+    const statTries = document.getElementById('stat-tries');
+    const statHits = document.getElementById('stat-hits');
 
-  function showClues() {
-    const cluesDiv = document.getElementById('clues');
-    const answersDiv = document.getElementById('answers');
-    cluesDiv.innerHTML = '';
-    answersDiv.innerHTML = '';
+    let pool = [];
+    let current = null;
+    let tries = 3;
+    let hits = 0;
+    let round = 0;
+    let locked = false;
+    let level = 'facil';
+    let visibleClues = [];
 
-    const pista1 = document.createElement('div');
-    pista1.className = 'clue';
-    pista1.textContent = `🏈 Equipo: ${actual.equipo}`;
-    cluesDiv.appendChild(pista1);
-
-    const pista2 = document.createElement('div');
-    pista2.className = 'clue';
-    pista2.textContent = `👤 Edad: ${actual.edad}`;
-    cluesDiv.appendChild(pista2);
-
-    const pista3 = document.createElement('div');
-    pista3.className = 'clue';
-    pista3.textContent = `🎯 Posición: ${actual.posicion}`;
-    cluesDiv.appendChild(pista3);
-
-    cluesDiv.style.display = 'block';
-    answersDiv.style.display = 'none';
-    document.getElementById('startBtn').style.display = 'none';
-  }
-
-  function checkAnswer(nombre) {
-    if (intentos <= 0) return;
-    intentos--;
-    document.getElementById('attempts').textContent = intentos;
-
-    const correct = nombre.trim().toLowerCase() === actual.nombre.toLowerCase();
-    const answersDiv = document.getElementById('answers');
-    answersDiv.innerHTML = '';
-
-    const ansEl = document.createElement('div');
-    ansEl.className = `answer ${correct ? 'reveal' : 'wrong'}`;
-    ansEl.textContent = correct ? `¡Correcto! Era ${actual.nombre}` : `Incorrecto. Te quedan ${intentos} intento(s)`;
-    answersDiv.appendChild(ansEl);
-
-    if (correct) {
-      aciertos++;
-      document.getElementById('hits').textContent = aciertos;
-      setTimeout(ramdomJugador, 2000);
-    } else if (intentos <= 0) {
-      ansEl.textContent = `Se acabaron los intentos. Era ${actual.nombre}`;
-      document.getElementById('startBtn').style.display = 'inline-block';
+    function normalize(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
-    answersDiv.style.display = 'block';
-    cluesDiv.style.display = 'none';
-  }
-
-  document.getElementById('startBtn').addEventListener('click', ramdomJugador);
-
-  // Tecla Enter para responder
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && document.getElementById('answers').style.display === 'none') {
-      e.preventDefault();
-      const guess = prompt('¿Quién es el jugador?');
-      if (guess !== null) checkAnswer(guess);
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
-  });
 
-  // Empezar al cargar
-  window.addEventListener('load', ramdomJugador);
+    function setFeedback(msg, kind) {
+      feedback.textContent = msg;
+      feedback.className = 'feedback' + (kind ? ' is-' + kind : '');
+    }
+
+    function updateStats() {
+      statRound.textContent = String(round);
+      statTries.textContent = String(tries);
+      statHits.textContent = String(hits);
+    }
+
+    function clueValue(key) {
+      if (key === 'team') return current.team;
+      if (key === 'country') return current.country;
+      if (key === 'pos') return current.pos;
+      return current.name.charAt(0).toUpperCase() + '...';
+    }
+
+    function renderClues() {
+      const values = { team: clueTeam, country: clueCountry, pos: cluePos, initial: clueInitial };
+      CLUE_KEYS.forEach(function (key) {
+        const box = document.getElementById('clue-box-' + key);
+        const shown = visibleClues.indexOf(key) !== -1;
+        box.hidden = !shown;
+        values[key].textContent = shown ? clueValue(key) : '—';
+      });
+      const left = CLUE_KEYS.length - visibleClues.length;
+      btnHint.textContent = left ? 'Pedir pista (' + left + ')' : 'Sin pistas nuevas';
+      btnHint.disabled = !left || locked;
+    }
+
+    function pickNext() {
+      if (pool.length === 0) pool = shuffle(PLAYERS);
+      current = pool.pop();
+      tries = LEVELS[level].tries;
+      round += 1;
+      locked = false;
+      visibleClues = LEVELS[level].clues.slice();
+      renderClues();
+      guessInput.value = '';
+      guessInput.disabled = false;
+      btnGuess.disabled = false;
+      btnNext.style.display = 'none';
+      btnSkip.style.display = '';
+      setFeedback('¿Quién es? Escribe el nombre y pulsa Probar.', '');
+      updateStats();
+      guessInput.focus({ preventScroll: true });
+    }
+
+    function requestHint() {
+      if (locked || !current) return;
+      const next = CLUE_KEYS.find(function (key) { return visibleClues.indexOf(key) === -1; });
+      if (!next) {
+        setFeedback('Ya tienes todas las pistas de esta ronda.', 'warn');
+        return;
+      }
+      visibleClues.push(next);
+      renderClues();
+      setFeedback('Pista extra · ' + CLUE_NAMES[next] + ': ' + clueValue(next), 'ok');
+      if (window.SFX) { window.SFX.initAudio(); window.SFX.pick(); }
+      guessInput.focus({ preventScroll: true });
+    }
+
+    function setLevel(nextLevel) {
+      if (!LEVELS[nextLevel] || nextLevel === level) return;
+      level = nextLevel;
+      diffBtns.forEach(function (btn) {
+        const active = btn.dataset.level === level;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      levelNote.innerHTML = LEVELS[level].note + ' Puedes pedir pistas extra.';
+      pool = [];
+      round = 0;
+      hits = 0;
+      pickNext();
+      setFeedback('Dificultad ' + LEVELS[level].note, 'warn');
+      if (window.SFX) { window.SFX.initAudio(); window.SFX.select(); }
+    }
+
+    function reveal(answered) {
+      locked = true;
+      guessInput.disabled = true;
+      btnGuess.disabled = true;
+      btnHint.disabled = true;
+      btnSkip.style.display = 'none';
+      btnNext.style.display = '';
+      btnNext.focus({ preventScroll: true });
+      if (!answered) setFeedback('Era ' + current.name + '.', 'warn');
+    }
+
+    function checkGuess() {
+      if (locked || !current) return;
+      const raw = guessInput.value;
+      const guess = normalize(raw);
+      if (!guess) {
+        setFeedback('Escribe un nombre antes de probar.', 'warn');
+        guessInput.focus();
+        return;
+      }
+
+      const ok = current.answers.some(a => normalize(a) === guess);
+      if (ok) {
+        hits += 1;
+        updateStats();
+        setFeedback('¡Correcto! Era ' + current.name + '.', 'ok');
+        if (window.SFX) { window.SFX.initAudio(); window.SFX.pick(); }
+        reveal(true);
+        return;
+      }
+
+      tries -= 1;
+      updateStats();
+      guessInput.select();
+      if (window.SFX) { window.SFX.initAudio(); window.SFX.bump(); }
+
+      if (tries <= 0) {
+        setFeedback('Sin intentos. Era ' + current.name + '.', 'bad');
+        reveal(false);
+      } else {
+        const hint = tries === 1 ? 'Último intento.' : 'Te quedan ' + tries + ' intentos.';
+        setFeedback('No es ese. ' + hint, 'bad');
+      }
+    }
+
+    btnGuess.addEventListener('click', checkGuess);
+    btnHint.addEventListener('click', requestHint);
+    btnNext.addEventListener('click', pickNext);
+    diffBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () { setLevel(btn.dataset.level); });
+    });
+    btnSkip.addEventListener('click', function () {
+      if (locked) { pickNext(); return; }
+      setFeedback('Saltaste esta ronda. Era ' + current.name + '.', 'warn');
+      reveal(false);
+    });
+
+    guessInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (locked) pickNext();
+        else checkGuess();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        guessInput.blur();
+      }
+    });
+
+    pickNext();
+  })();
   </script>
 </body>
 </html>
