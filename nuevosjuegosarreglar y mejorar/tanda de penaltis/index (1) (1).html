@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mental Penalty: Football Trivia Showdown</title>
+<style>
+:root{--v:#39ff88;--o:#ffd84a;--r:#ff4d5e;--az:#4da3ff;--fondo:rgba(8,14,28,.74);--borde:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05080f;color:#eaf2ff;font-family:'Segoe UI',Roboto,system-ui,-apple-system,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.oculto{display:none!important}
+button{font:inherit;cursor:pointer;border:0;color:#04101e;background:linear-gradient(180deg,#5cffa0,#22d46b);padding:.7em 1.2em;border-radius:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 6px 18px rgba(34,212,107,.35);transition:transform .12s,filter .12s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:active{transform:translateY(1px)}
+button.sec{background:rgba(255,255,255,.1);color:#eaf2ff;box-shadow:none;border:1px solid var(--borde)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--borde);border-radius:12px;padding:.75em 1em;outline:none;width:100%}
+input:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(57,255,136,.2)}
+.panel{background:var(--fondo);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--borde);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+#marcador{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;background:var(--fondo);backdrop-filter:blur(10px);border:1px solid var(--borde);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);min-width:min(92vw,560px)}
+.eq{flex:1;padding:8px 14px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.eq.e0{border-left:6px solid #e5334a}.eq.e1{border-right:6px solid #2f7bff;align-items:flex-end}
+.nom{font-weight:800;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.pts{display:flex;gap:5px;min-height:14px}
+.pt{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+.pt.gol{background:var(--v);box-shadow:0 0 8px var(--v)}.pt.fallo{background:var(--r);box-shadow:0 0 8px var(--r)}
+.gl{display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(0,0,0,.35);font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.gl i{opacity:.5;font-style:normal}
+#ronda{position:absolute;top:84px;left:50%;transform:translateX(-50%);font-size:.78rem;letter-spacing:.25em;font-weight:700;color:#bcd0ee;text-shadow:0 2px 6px #000}
+#rol{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:999px;font-weight:800;font-size:.9rem;text-align:center;max-width:92vw;white-space:nowrap}
+#rol.k{background:rgba(255,216,74,.18);border:1px solid var(--o);color:var(--o)}
+#rol.g{background:rgba(77,163,255,.18);border:1px solid var(--az);color:#9fceff}
+#toasts{position:fixed;z-index:60;pointer-events:none;top:156px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,520px)}
+.toast{padding:10px 18px;border-radius:12px;background:rgba(10,18,36,.9);border:1px solid var(--borde);font-weight:700;animation:ent .3s ease;text-align:center}
+.toast.bien{border-color:var(--v);color:var(--v)}.toast.mal{border-color:var(--r);color:#ff9aa5}
+@keyframes ent{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+#panelPregunta{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(94vw,720px);padding:16px 18px}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#qCat{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--o);font-weight:800}
+#qTimer{font-size:1.9rem;font-weight:900;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+#qTimer.urge{color:var(--r);animation:lat .5s infinite alternate}
+@keyframes lat{to{transform:scale(1.15)}}
+.barra{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:12px}
+.barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--v),var(--o));transition:width .1s linear}
+#qTexto{font-size:1.12rem;line-height:1.35;font-weight:600;margin-bottom:12px}
+.entrada{display:flex;gap:10px}
+#qEstado{margin-top:8px;font-size:.82rem;color:#aebfdc;min-height:1.1em}
+#panelRes{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,760px);padding:18px;transition:all .6s cubic-bezier(.2,.8,.2,1)}
+#panelRes.mini{top:auto;bottom:14px;transform:translateX(-50%) scale(.62);transform-origin:bottom center;opacity:.9}
+#resTitulo{text-align:center;font-size:2.3rem;font-weight:900;letter-spacing:.04em}
+#resTitulo.gol{color:var(--v);text-shadow:0 0 24px rgba(57,255,136,.6)}#resTitulo.par{color:var(--az);text-shadow:0 0 24px rgba(77,163,255,.6)}
+#resSub{text-align:center;color:#c9d7ee;margin:2px 0 14px;font-size:.95rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{background:rgba(255,255,255,.06);border:1px solid var(--borde);border-radius:14px;padding:12px;min-width:0}
+.col.gana{border-color:var(--v);box-shadow:0 0 18px rgba(57,255,136,.25)}
+.col h4{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#aebfdc;margin-bottom:6px}
+.col .rt{font-size:.78rem;color:var(--o);font-weight:700}
+.col p{font-size:.98rem;font-style:italic;margin:4px 0 8px;word-wrap:break-word;overflow-wrap:anywhere}
+.sbar{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,var(--v));width:0;transition:width 1.2s ease}
+.snum{font-weight:900;font-size:1.3rem;margin:4px 0}
+.col ul{list-style:none;font-size:.76rem;color:#b9c8e2;display:flex;flex-direction:column;gap:2px}
+
+/* ---------- Overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,rgba(10,30,60,.55),rgba(2,6,14,.9))}
+.tarjeta{width:min(94vw,520px);padding:28px 26px;text-align:center}
+.logo{font-size:.78rem;letter-spacing:.4em;color:var(--o);font-weight:800}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1;margin:6px 0 4px;font-weight:900;background:linear-gradient(180deg,#fff,#9fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.sub{color:#b9c8e2;margin-bottom:18px;font-size:.95rem}
+.menu-col{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fila{display:flex;gap:8px}.fila input{text-transform:uppercase;letter-spacing:.2em;text-align:center;font-weight:800}
+.reglas{margin-top:16px;text-align:left;font-size:.82rem;color:#aebfdc;line-height:1.45;border-top:1px solid var(--borde);padding-top:12px}
+.codigo{font-size:2.6rem;font-weight:900;letter-spacing:.35em;color:var(--o);margin:10px 0}
+#fin h2{font-size:2.2rem;font-weight:900;margin-bottom:6px}
+#finMarcador{font-size:3rem;font-weight:900;margin:6px 0 14px}
+#botonesTop{position:fixed;top:10px;right:10px;z-index:30;display:flex;gap:8px}
+#botonesTop button{padding:.5em .8em;font-size:.8rem}
+#cargando{position:fixed;inset:0;z-index:50;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:700;letter-spacing:.2em;transition:opacity .6s}
+.spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--v);border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media(max-width:720px){
+  .gl{font-size:1.5rem;padding:0 10px}.nom{font-size:.88rem}.eq{padding:6px 10px}
+  #ronda{top:76px}#rol{top:100px;font-size:.78rem;white-space:normal}#toasts{top:140px}
+  #panelPregunta{padding:12px 14px;bottom:8px}#qTexto{font-size:1rem}
+  .cols{grid-template-columns:1fr}#resTitulo{font-size:1.7rem}
+  #panelRes{max-height:78vh;overflow:auto}
+  #panelRes.mini{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="oculto">
+  <div id="marcador">
+    <div class="eq e0"><span id="n0" class="nom">Jugador 1</span><div id="p0" class="pts"></div></div>
+    <div class="gl"><span id="g0">0</span><i>-</i><span id="g1">0</span></div>
+    <div class="eq e1"><span id="n1" class="nom">Jugador 2</span><div id="p1" class="pts"></div></div>
+  </div>
+  <div id="ronda">RONDA 1</div>
+  <div id="rol" class="oculto"></div>
+
+  <div id="panelPregunta" class="panel oculto">
+    <div class="cab"><span id="qCat"></span><span id="qTimer">20</span></div>
+    <div class="barra"><i id="qBarra"></i></div>
+    <p id="qTexto"></p>
+    <div class="entrada">
+      <input id="qInput" maxlength="140" autocomplete="off" spellcheck="false" placeholder="Escribe tu respuesta más rara (¡en secreto!)…">
+      <button id="qEnviar">Enviar</button>
+    </div>
+    <div id="qEstado"></div>
+  </div>
+
+  <div id="panelRes" class="panel oculto">
+    <div id="resTitulo"></div>
+    <div id="resSub"></div>
+    <div class="cols"><div class="col" id="rc0"></div><div class="col" id="rc1"></div></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div id="botonesTop">
+  <button id="btnSonido" class="sec" title="Sonido">🔊</button>
+  <button id="btnCalidad" class="sec" title="Calidad gráfica">Calidad: Alta</button>
+</div>
+
+<div id="menu" class="overlay oculto">
+  <div class="panel tarjeta">
+    <div class="logo">⚽ TRIVIA · TANDA · TENSIÓN ⚽</div>
+    <h1>Mental Penalty</h1>
+    <div class="sub">Football Trivia Showdown</div>
+    <input id="inNombre" maxlength="16" placeholder="Tu nombre de crack" autocomplete="off">
+    <div class="menu-col">
+      <button id="bCrear">➕ Crear sala online (me paso el código)</button>
+      <div class="fila"><input id="inCodigo" maxlength="4" placeholder="CÓDIGO"><button id="bUnir" class="sec">Unirse</button></div>
+      <button id="bBot" class="sec">🤖 Jugar contra el bot (sin Internet)</button>
+    </div>
+    <div class="reglas"><b>Cómo se juega:</b> antes de cada penalti sale una pregunta de fútbol rarísima. Ambos escribís vuestra respuesta en secreto (20 s). <b>Gana el turno quien dé la respuesta más rara, original o ingeniosa</b> (siempre con relación al fútbol). Si gana el pateador: golazo imparable. Si gana el portero: paradón. Tanda de 5 penaltis cada uno, con muerte súbita.<br><b>Online:</b> uno crea la sala y pasa el código de 4 letras al otro, que pulsa «Unirse». Hace falta Internet; el que crea la sala debe mantener su pestaña abierta.</div>
+  </div>
+</div>
+
+<div id="espera" class="overlay oculto">
+  <div class="panel tarjeta">
+    <div class="logo">ESPERANDO RIVAL</div>
+    <div id="esperaMsg" class="sub" style="margin-top:10px">Buscando rival…</div>
+    <div id="esperaCodigo" class="codigo oculto"></div>
+    <div class="spin" style="margin:12px auto"></div>
+    <button id="bCancelar" class="sec" style="margin-top:12px">Cancelar</button>
+  </div>
+</div>
+
+<div id="fin" class="overlay oculto">
+  <div class="panel tarjeta">
+    <h2 id="finTitulo"></h2>
+    <div id="finSub" class="sub"></div>
+    <div id="finMarcador"></div>
+    <div class="menu-col">
+      <button id="bRevancha">🔁 Revancha</button>
+      <button id="bMenu" class="sec">Volver al menú</button>
+    </div>
+    <div id="finEstado" class="sub" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="cargando"><div class="spin"></div>CARGANDO ESTADIO…</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ======================================================================
+   UTILIDADES
+   ====================================================================== */
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ======================================================================
+   RENDERER, ESCENA, CÁMARA
+   ====================================================================== */
+const canvas = $('#c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  $('#cargando').innerHTML = '<div style="text-align:center;padding:20px">Tu navegador no soporta WebGL.<br>Prueba con Chrome, Edge, Firefox o Safari actualizados.</div>';
+  throw e;
+}
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070d1a, 0.0072);
+const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 700);
+camera.position.set(0, 9, 30);
+
+let calidad = localStorage.getItem('mp_calidad') || 'alta';
+let composer = null, bloomPass = null, usarBloom = false;
+const spots = [];
+
+function canvasTexture(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ======================================================================
+   CÉSPED (textura procedural con líneas reglamentarias)
+   Sistema: la portería está en z=0 y el campo se extiende hacia +z.
+   Plano 80x120 m centrado en z=48 → cubre z∈[-12,108]
+   ====================================================================== */
+function crearCesped() {
+  const tex = canvasTexture(2048, 3072, (g, W, H) => {
+    const mx = W / 80, mz = H / 120;
+    const X = x => (x + 40) * mx, Z = z => (z + 12) * mz;
+    for (let z = -12; z < 108; z += 4) {
+      const k = Math.floor((z + 12) / 4) % 2;
+      g.fillStyle = k ? '#2c7a31' : '#378a3c';
+      g.fillRect(0, Z(z), W, 4 * mz + 1);
+    }
+    for (let i = 0; i < 140000; i++) {
+      g.fillStyle = Math.random() < .5 ? 'rgba(0,30,0,0.07)' : 'rgba(190,255,150,0.05)';
+      g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 3, 2 + Math.random() * 4);
+    }
+    g.strokeStyle = 'rgba(255,255,255,.93)'; g.lineWidth = 0.13 * mx; g.lineCap = 'butt';
+    const L = (x1, z1, x2, z2) => { g.beginPath(); g.moveTo(X(x1), Z(z1)); g.lineTo(X(x2), Z(z2)); g.stroke(); };
+    L(-34, 0, 34, 0); L(-34, 105, 34, 105); L(-34, 0, -34, 105); L(34, 0, 34, 105); L(-34, 52.5, 34, 52.5);
+    L(-20.16, 0, -20.16, 16.5); L(20.16, 0, 20.16, 16.5); L(-20.16, 16.5, 20.16, 16.5);
+    L(-9.16, 0, -9.16, 5.5); L(9.16, 0, 9.16, 5.5); L(-9.16, 5.5, 9.16, 5.5);
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(X(0), Z(11), .22 * mx, 0, 7); g.fill();
+    g.beginPath(); g.arc(X(0), Z(52.5), .22 * mx, 0, 7); g.fill();
+    g.beginPath(); g.arc(X(0), Z(52.5), 9.15 * mx, 0, 7); g.stroke();
+    g.beginPath();
+    for (let a = -0.927; a <= 0.927; a += 0.02) { const x = 9.15 * Math.sin(a), z = 11 + 9.15 * Math.cos(a); a === -0.927 ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); }
+    g.stroke();
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(80, 120), new THREE.MeshStandardMaterial({ map: tex, roughness: .95, metalness: 0 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, 0, 48); m.receiveShadow = true; scene.add(m);
+
+  // suelo exterior (pista/hormigón)
+  const out = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0x14171d, roughness: 1 }));
+  out.rotation.x = -Math.PI / 2; out.position.y = -.03; out.receiveShadow = true; scene.add(out);
+}
+
+/* Briznas de hierba 3D en la zona de penalti */
+function crearHierba() {
+  const N = 32000;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.012, 0, 0, .012, 0, 0, 0, .11, 0]), 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide });
+  const im = new THREE.InstancedMesh(geo, mat, N);
+  const d = new THREE.Object3D(), col = new THREE.Color();
+  let n = 0;
+  while (n < N) {
+    const x = rnd(-10, 10), z = rnd(2, 23);
+    const dist = Math.hypot(x, z - 11);
+    if (dist < .3) continue;
+    if (Math.abs(z - 16.5) < .1) continue;
+    if (z > 16.3 && Math.abs(dist - 9.15) < .12) continue;
+    if (Math.abs(z - 5.5) < .1 && Math.abs(x) < 9.4) continue;
+    if (Math.abs(Math.abs(x) - 9.16) < .1 && z < 5.7) continue;
+    d.position.set(x, 0, z);
+    d.rotation.set(rnd(-.25, .25), rnd(0, Math.PI * 2), rnd(-.25, .25));
+    d.scale.set(1, rnd(.7, 1.8), 1); d.updateMatrix();
+    im.setMatrixAt(n, d.matrix);
+    col.setHSL(rnd(.26, .33), .55, rnd(.16, .27)); im.setColorAt(n, col);
+    n++;
+  }
+  scene.add(im);
+}
+
+/* ======================================================================
+   PORTERÍA + RED
+   ====================================================================== */
+const W_GOL = 3.66, H_GOL = 2.44;
+let redAtras = null, netT = -1, netAmp = 0;
+const netImpact = new THREE.Vector3();
+
+function bar(a, b, r, mat) {
+  const dir = new THREE.Vector3().subVectors(b, a), len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 12), mat);
+  m.position.copy(a).addScaledVector(dir, .5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+function crearRed(p00, p10, p01, p11, nu, nv, mat) {
+  const P = (u, v) => new THREE.Vector3().lerpVectors(p00, p10, u).lerp(new THREE.Vector3().lerpVectors(p01, p11, u), v);
+  const pts = [];
+  const push = (a, b) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) push(P(i / nu, j / nv), P(i / nu, (j + 1) / nv));
+  for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) push(P(i / nu, j / nv), P((i + 1) / nu, j / nv));
+  const arr = new Float32Array(pts);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const l = new THREE.LineSegments(geo, mat);
+  l.userData.base = arr.slice(); l.frustumCulled = false; scene.add(l); return l;
+}
+function crearPorteria() {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35, metalness: .25 });
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  scene.add(bar(V(-W_GOL, 0, 0), V(-W_GOL, H_GOL, 0), .06, mat));
+  scene.add(bar(V(W_GOL, 0, 0), V(W_GOL, H_GOL, 0), .06, mat));
+  scene.add(bar(V(-W_GOL, H_GOL, 0), V(W_GOL, H_GOL, 0), .06, mat));
+  for (const s of [-1, 1]) {
+    scene.add(bar(V(s * W_GOL, H_GOL, 0), V(s * W_GOL, 2.1, -1.0), .035, mat));
+    scene.add(bar(V(s * W_GOL, 2.1, -1.0), V(s * W_GOL, 0, -1.9), .035, mat));
+    scene.add(bar(V(s * W_GOL, 0, -1.9), V(s * W_GOL, 0, 0), .035, mat));
+  }
+  scene.add(bar(V(-W_GOL, 2.1, -1.0), V(W_GOL, 2.1, -1.0), .035, mat));
+  scene.add(bar(V(-W_GOL, 0, -1.9), V(W_GOL, 0, -1.9), .035, mat));
+  const netMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 });
+  crearRed(V(-W_GOL, H_GOL, 0), V(W_GOL, H_GOL, 0), V(-W_GOL, 2.1, -1), V(W_GOL, 2.1, -1), 30, 5, netMat);
+  redAtras = crearRed(V(-W_GOL, 2.1, -1), V(W_GOL, 2.1, -1), V(-W_GOL, 0, -1.9), V(W_GOL, 0, -1.9), 30, 14, netMat);
+  for (const s of [-1, 1]) crearRed(V(s * W_GOL, H_GOL, 0), V(s * W_GOL, 2.1, -1), V(s * W_GOL, 0, 0), V(s * W_GOL, 0, -1.9), 8, 14, netMat);
+}
+function rippleRed(dt) {
+  if (netT < 0) return;
+  netT += dt;
+  const a = redAtras.geometry.attributes.position.array, b = redAtras.userData.base;
+  const f = Math.exp(-netT * 2.2) * netAmp * Math.cos(netT * 18);
+  for (let i = 0; i < a.length; i += 3) {
+    const dx = b[i] - netImpact.x, dy = b[i + 1] - netImpact.y, dz = b[i + 2] - netImpact.z;
+    const w = Math.exp(-(dx * dx + dy * dy + dz * dz) / .9);
+    a[i] = b[i]; a[i + 1] = b[i + 1] - .3 * w * f; a[i + 2] = b[i + 2] - .95 * w * f;
+  }
+  redAtras.geometry.attributes.position.needsUpdate = true;
+  if (netT > 3) { netT = -1; a.set(b); redAtras.geometry.attributes.position.needsUpdate = true; }
+}
+
+/* ======================================================================
+   PUBLICIDAD LED (vallas con scroll)
+   ====================================================================== */
+const vallasTex = [];
+function crearPublicidad() {
+  const marcas = ['ULTRAGOL', 'PENALTI+', 'BALONPIE', 'CRACK COLA', 'MENTALBET', 'SÚPER LIGA TV', 'TURBO BOTAS', 'GOLAZO FM'];
+  const cols = ['#c0172d', '#0b5fd1', '#f2a900', '#17803d', '#6a1fb5', '#d1470b', '#0e7c86', '#222a3a'];
+  const base = canvasTexture(2048, 64, (g, W, H) => {
+    const w = W / marcas.length;
+    marcas.forEach((m, i) => {
+      g.fillStyle = cols[i]; g.fillRect(i * w, 0, w, H);
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(i * w, 0, w, 6);
+      g.fillStyle = '#fff'; g.font = '900 34px "Arial Black",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(m, i * w + w / 2, H / 2 + 2);
+    });
+  });
+  base.wrapS = THREE.RepeatWrapping;
+  const poner = (x, z, largo, rotY) => {
+    const t = base.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.x = largo / 32; vallasTex.push(t);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(largo, 1, .12), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.35, 1.35, 1.35) }));
+    m.position.set(x, .5, z); m.rotation.y = rotY; scene.add(m);
+  };
+  poner(0, -8, 74, 0);
+  poner(-37, 28, 80, Math.PI / 2);
+  poner(37, 28, 80, -Math.PI / 2);
+}
+
+/* ======================================================================
+   GRADAS + PÚBLICO (instanciado)
+   ====================================================================== */
+const crowd = { bodies: null, heads: null, data: [], excite: 0 };
+function crearGradas() {
+  const concreto = new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: .92 });
+  const filas = 9;
+  const caja = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), concreto); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); };
+  const pos = [];
+  for (let i = 0; i < filas; i++) {
+    const h = .8 * (i + 1);
+    caja(92, h, 1.1, 0, h / 2, -11 - i * 1.1);
+    for (let x = -44; x <= 44; x += .62) pos.push([x + rnd(-.1, .1), h, -11 - i * 1.1 + rnd(-.12, .12)]);
+    for (const s of [-1, 1]) {
+      caja(1.1, h, 54, s * (40 + i * 1.1), h / 2, 16);
+      for (let z = -10; z <= 42; z += .62) pos.push([s * (40 + i * 1.1) + rnd(-.12, .12), h, z + rnd(-.1, .1)]);
+    }
+  }
+  // muro trasero
+  caja(92, 12, .6, 0, 6, -22.5);
+  const n = pos.length;
+  const bodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.17, .35, 3, 8), new THREE.MeshStandardMaterial({ roughness: .85 }), n);
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshStandardMaterial({ roughness: .8 }), n);
+  const pal = [0xd7263d, 0xffffff, 0x1b6ef3, 0xf5c518, 0x222222, 0x1f9d55, 0xe5e5e5, 0xd7263d, 0x1b6ef3];
+  const skins = [0xf1c9a5, 0xc68642, 0x8d5524, 0xe0ac69, 0x6b4423];
+  const c = new THREE.Color(), dum = new THREE.Object3D();
+  pos.forEach((p, i) => {
+    dum.position.set(p[0], p[1] + .45, p[2]); dum.rotation.set(0, 0, 0); dum.updateMatrix(); bodies.setMatrixAt(i, dum.matrix);
+    dum.position.set(p[0], p[1] + .95, p[2]); dum.updateMatrix(); heads.setMatrixAt(i, dum.matrix);
+    bodies.setColorAt(i, c.setHex(pal[Math.floor(Math.random() * pal.length)]));
+    heads.setColorAt(i, c.setHex(skins[Math.floor(Math.random() * skins.length)]));
+    crowd.data.push({ x: p[0], y: p[1], z: p[2], ph: Math.random() * 6.28 });
+  });
+  bodies.castShadow = false; scene.add(bodies); scene.add(heads);
+  crowd.bodies = bodies; crowd.heads = heads;
+}
+const _d = new THREE.Object3D();
+function animarPublico(dt, t) {
+  if (crowd.excite <= 0) return;
+  crowd.excite = Math.max(0, crowd.excite - dt);
+  const k = Math.min(1, crowd.excite);
+  crowd.data.forEach((p, i) => {
+    const o = Math.abs(Math.sin(t * 9 + p.ph)) * .28 * k;
+    _d.position.set(p.x, p.y + .45 + o, p.z); _d.rotation.set(0, 0, 0); _d.updateMatrix(); crowd.bodies.setMatrixAt(i, _d.matrix);
+    _d.position.y = p.y + .95 + o; _d.updateMatrix(); crowd.heads.setMatrixAt(i, _d.matrix);
+  });
+  crowd.bodies.instanceMatrix.needsUpdate = true; crowd.heads.instanceMatrix.needsUpdate = true;
+}
+
+/* ======================================================================
+   FOCOS, CIELO, LUCES
+   ====================================================================== */
+function crearFocos() {
+  scene.add(new THREE.HemisphereLight(0x6b86b8, 0x1a2a18, .38));
+  const glow = canvasTexture(128, 128, (g, W, H) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,240,210,.55)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+  const mastil = new THREE.MeshStandardMaterial({ color: 0x555b66, roughness: .6, metalness: .6 });
+  const puntos = [[-46, -16], [46, -16], [-46, 40], [46, 40]];
+  puntos.forEach(([x, z], i) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.4, .7, 34, 10), mastil); pole.position.set(x, 17, z); scene.add(pole);
+    const head = new THREE.Group(); head.position.set(x, 35, z); head.lookAt(0, 0, 10);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(10, 5.5, .6), new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: .5, metalness: .5 })); head.add(panel);
+    const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 6.6, 5.6) });
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) {
+      const l = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, .2), lamp); l.position.set(-4 + a * 2, -1.8 + b * 1.8, .42); head.add(l);
+    }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+    sp.scale.set(26, 26, 1); sp.position.set(0, 0, 1.5); head.add(sp);
+    scene.add(head);
+    const s = new THREE.SpotLight(0xfff1dc, 6500, 230, .55, .7, 2);
+    s.position.set(x, 34, z); s.target.position.set(0, 0, 8);
+    if (i === 0 || i === 3) {
+      s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.camera.near = 25; s.shadow.camera.far = 140;
+      s.shadow.bias = -.0004; s.shadow.normalBias = .03; s.shadow.radius = 3;
+    }
+    scene.add(s, s.target); spots.push(s);
+  });
+}
+function crearCielo() {
+  const tex = canvasTexture(16, 256, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#02040c'); gr.addColorStop(.5, '#0a1a3a'); gr.addColorStop(1, '#2a3a5a');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })));
+  const n = 1400, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, e = Math.random() * 1.2 + .1, r = 430;
+    p[i * 3] = Math.cos(a) * Math.cos(e) * r; p[i * 3 + 1] = Math.sin(e) * r; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, fog: false, transparent: true, opacity: .8 })));
+}
+
+/* ======================================================================
+   BALÓN
+   ====================================================================== */
+const bola = { mesh: null, v: new THREE.Vector3(), libre: false };
+function crearBalon() {
+  const tex = canvasTexture(512, 256, (g, W, H) => {
+    g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, W, H); g.fillStyle = '#161616';
+    for (let i = 0; i < 14; i++) {
+      const x = (i % 7 + .5) * W / 7 + (i > 6 ? W / 14 : 0), y = i < 7 ? H * .3 : H * .7;
+      g.beginPath();
+      for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2, px = x + Math.cos(a) * 22, py = y + Math.sin(a) * 22; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.fill();
+    }
+    g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14);
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(.11, 32, 20), new THREE.MeshStandardMaterial({ map: tex, roughness: .4 }));
+  m.castShadow = true; m.position.set(0, .11, 11); scene.add(m); bola.mesh = m;
+}
+const _ax = new THREE.Vector3();
+function rotarBola(vel, dt) {
+  const sp = vel.length(); if (sp < .01) return;
+  _ax.set(vel.z, 0, -vel.x).normalize(); bola.mesh.rotateOnWorldAxis(_ax, sp * dt / .11);
+}
+let ev = null;
+function fisicaBola(dt) {
+  if (!bola.libre) return;
+  const m = bola.mesh, r = .11;
+  bola.v.y -= 9.8 * dt; m.position.addScaledVector(bola.v, dt);
+  if (m.position.y < r) {
+    m.position.y = r;
+    if (Math.abs(bola.v.y) > .6) bola.v.y *= -.5; else bola.v.y = 0;
+    bola.v.x *= Math.pow(.2, dt); bola.v.z *= Math.pow(.2, dt);
+  }
+  if (ev && ev.gol && m.position.z < 0.2) {
+    const zb = -1.0 - clamp((2.1 - m.position.y) / 2.1, 0, 1) * .9;
+    if (m.position.z < zb + r && Math.abs(m.position.x) < W_GOL + .1) { m.position.z = zb + r; bola.v.z *= -.12; bola.v.x *= .5; bola.v.y *= .5; }
+    if (Math.abs(m.position.x) > W_GOL - r && m.position.z < 0) { m.position.x = Math.sign(m.position.x) * (W_GOL - r); bola.v.x *= -.2; }
+  }
+  rotarBola(bola.v, dt);
+}
+
+/* ======================================================================
+   JUGADORES 3D (esqueleto jerárquico animado por código)
+   ====================================================================== */
+function makePlayer(skinHex, hairHex) {
+  const P = { j: {} };
+  const pivot = new THREE.Group(), model = new THREE.Group(); pivot.add(model);
+  const std = (c, r = .7) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const mShirt = std(0xff0000), mShorts = std(0xffffff), mSock = std(0xff0000), mSkin = std(skinHex, .6), mBoot = std(0x111111, .5), mHair = std(hairHex, .8), mHand = std(skinHex, .6);
+  const cap = (r, l, m) => { const g = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), m); g.castShadow = true; g.receiveShadow = true; return g; };
+  const sph = (r, m) => { const g = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); g.castShadow = true; return g; };
+  const hips = new THREE.Group(); hips.position.y = .93; model.add(hips);
+  const pelvis = cap(.14, .12, mShorts); pelvis.rotation.z = Math.PI / 2; pelvis.scale.set(1, 1, .85); hips.add(pelvis);
+  const spine = new THREE.Group(); hips.add(spine);
+  const torso = cap(.16, .34, mShirt); torso.position.y = .36; torso.scale.set(1.15, 1, .75); spine.add(torso);
+  const num = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  num.position.set(0, .4, .13); spine.add(num);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .1, 10), mSkin); neck.position.y = .66; spine.add(neck);
+  const head = new THREE.Group(); head.position.y = .76; spine.add(head);
+  const cabeza = sph(.115, mSkin); cabeza.scale.set(.92, 1.08, 1); head.add(cabeza);
+  const pelo = new THREE.Mesh(new THREE.SphereGeometry(.123, 16, 10, 0, Math.PI * 2, 0, Math.PI * .55), mHair); pelo.position.set(0, .012, .012); pelo.castShadow = true; head.add(pelo);
+  for (const s of [-1, 1]) { const o = sph(.014, std(0x111111)); o.position.set(s * .04, .02, -.106); head.add(o); }
+  const brazo = s => {
+    const sh = new THREE.Group(); sh.position.set(s * .25, .58, 0); spine.add(sh);
+    const up = cap(.048, .22, mShirt); up.position.y = -.17; sh.add(up);
+    const el = new THREE.Group(); el.position.y = -.32; sh.add(el);
+    const fo = cap(.042, .2, mSkin); fo.position.y = -.14; el.add(fo);
+    const hand = sph(.05, mHand); hand.position.y = -.29; el.add(hand);
+    return { sh, el, hand };
+  };
+  const pierna = s => {
+    const hp = new THREE.Group(); hp.position.set(s * .1, 0, 0); hips.add(hp);
+    const sho = cap(.09, .12, mShorts); sho.position.y = -.13; hp.add(sho);
+    const th = cap(.075, .26, mSkin); th.position.y = -.27; hp.add(th);
+    const kn = new THREE.Group(); kn.position.y = -.46; hp.add(kn);
+    const sh = cap(.058, .3, mSock); sh.position.y = -.22; kn.add(sh);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(.1, .08, .27), mBoot); boot.position.set(0, -.45, -.06); boot.castShadow = true; kn.add(boot);
+    return { hp, kn };
+  };
+  const aL = brazo(-1), aR = brazo(1), lL = pierna(-1), lR = pierna(1);
+  P.j = { hips, spine, head, shL: aL.sh, shR: aR.sh, elL: aL.el, elR: aR.el, handL: aL.hand, handR: aR.hand, hpL: lL.hp, hpR: lR.hp, knL: lL.kn, knR: lR.kn };
+  P.pivot = pivot; P.model = model;
+  P.setKit = (shirt, shorts, sock, keeper, numero) => {
+    mShirt.color.set(shirt); mShorts.color.set(shorts); mSock.color.set(sock);
+    mHand.color.set(keeper ? 0xd8ff3a : skinHex);
+    aL.hand.scale.setScalar(keeper ? 1.55 : 1); aR.hand.scale.setScalar(keeper ? 1.55 : 1);
+    num.material.map = canvasTexture(64, 64, (g, W, H) => { g.fillStyle = '#fff'; g.font = '900 46px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(numero), 32, 36); });
+    num.material.needsUpdate = true;
+  };
+  scene.add(pivot);
+  return P;
+}
+const kicker = makePlayer(0xe0ac69, 0x2a1a10);
+const keeper = makePlayer(0xc68642, 0x111111);
+const KITS = [
+  { shirt: '#d7263d', shorts: '#ffffff', sock: '#d7263d', gk: '#9cf21a', gkShorts: '#1b3a0a' },
+  { shirt: '#1b6ef3', shorts: '#0b2a6b', sock: '#ffffff', gk: '#ff8a1f', gkShorts: '#4a2200' }
+];
+
+/* ---- Poses ---- */
+function poseBase(P) {
+  const j = P.j;
+  j.hips.position.y = .93; j.hips.rotation.set(0, 0, 0); j.spine.rotation.set(0, 0, 0); j.head.rotation.set(0, 0, 0);
+  [j.shL, j.shR, j.elL, j.elR, j.hpL, j.hpR, j.knL, j.knR].forEach(o => o.rotation.set(0, 0, 0));
+  j.shL.rotation.z = -.08; j.shR.rotation.z = .08;
+}
+function poseIdle(P, t) {
+  const j = P.j;
+  j.spine.rotation.x = -.03 + Math.sin(t * 2) * .012; j.hips.rotation.z = Math.sin(t * 1.3) * .03;
+  j.shL.rotation.z = -.5; j.shR.rotation.z = .5; j.elL.rotation.x = 1.5; j.elR.rotation.x = 1.5; // manos a la cintura
+  j.head.rotation.x = -.05;
+}
+function poseKeeper(P, t) {
+  const j = P.j;
+  j.hips.position.y = .84; j.spine.rotation.x = -.28; j.head.rotation.x = .2;
+  j.hpL.rotation.x = .55; j.hpR.rotation.x = .55; j.knL.rotation.x = -1.05; j.knR.rotation.x = -1.05;
+  j.hpL.rotation.z = -.12; j.hpR.rotation.z = .12;
+  j.shL.rotation.x = .7; j.shR.rotation.x = .7; j.shL.rotation.z = -.55; j.shR.rotation.z = .55; j.elL.rotation.x = 1.0; j.elR.rotation.x = 1.0;
+  j.hips.rotation.z = Math.sin(t * 3.2) * .03;
+}
+function poseCorrer(P, ph) {
+  const j = P.j, s = Math.sin(ph), c = Math.cos(ph);
+  j.hpL.rotation.x = s * .9; j.hpR.rotation.x = -s * .9;
+  j.knL.rotation.x = -(.3 + .9 * Math.max(0, c)); j.knR.rotation.x = -(.3 + .9 * Math.max(0, -c));
+  j.shL.rotation.x = -s * .8; j.shR.rotation.x = s * .8; j.elL.rotation.x = 1.0; j.elR.rotation.x = 1.0;
+  j.spine.rotation.x = -.18; j.hips.position.y = .93 + Math.abs(s) * .05; j.spine.rotation.y = s * .12;
+}
+function poseGolpeo(P, k) {
+  const j = P.j;
+  if (k < .5) {
+    const w = ease(k / .5);
+    j.hpR.rotation.x = -.9 * w; j.knR.rotation.x = -1.5 * w; j.spine.rotation.x = .1 * w;
+    j.shL.rotation.z = -.9 * w; j.shR.rotation.z = .5 * w; j.hpL.rotation.x = -.1 * w; j.knL.rotation.x = -.25 * w;
+  } else {
+    const s = easeOut((k - .5) / .5);
+    j.hpR.rotation.x = lerp(-.9, 1.35, s); j.knR.rotation.x = lerp(-1.5, -.15, s); j.spine.rotation.x = lerp(.1, -.25, s);
+    j.shL.rotation.z = lerp(-.9, -1.1, s); j.shR.rotation.z = lerp(.5, .4, s); j.hpL.rotation.x = -.1; j.knL.rotation.x = -.25;
+    j.hips.position.y = .9;
+  }
+}
+function poseCelebrar(P) { const j = P.j; j.shL.rotation.z = -2.5; j.shR.rotation.z = 2.5; j.shL.rotation.x = 0; j.shR.rotation.x = 0; j.elL.rotation.x = .3; j.elR.rotation.x = .3; j.head.rotation.x = .15; }
+function poseDesolado(P, t) {
+  const j = P.j;
+  j.hips.position.y = .72; j.hpL.rotation.x = .9; j.hpR.rotation.x = .9; j.knL.rotation.x = -1.5; j.knR.rotation.x = -1.5;
+  j.spine.rotation.x = -.35; j.head.rotation.x = -.45;
+  j.shL.rotation.x = 2.6; j.shR.rotation.x = 2.6; j.elL.rotation.x = 2.3; j.elR.rotation.x = 2.3; j.shL.rotation.z = -.2; j.shR.rotation.z = .2;
+  j.hips.rotation.z = Math.sin(t * 2) * .02;
+}
+function poseVuelo(P, u, amp) {
+  const j = P.j, a = smooth(0, .3, u) * 2.9;
+  j.shL.rotation.x = a; j.shR.rotation.x = a; j.shL.rotation.z = -.15; j.shR.rotation.z = .15;
+  j.hpL.rotation.x = .2; j.hpR.rotation.x = -.3; j.knL.rotation.x = -.5; j.knR.rotation.x = -.7; j.head.rotation.x = .1;
+  j.hips.position.y = .93;
+}
+
+/* ======================================================================
+   ESCENA DE JUEGO: reinicio, evento de penalti, cámara
+   ====================================================================== */
+const P0 = new THREE.Vector3(0, .11, 11);
+const KICK_START = new THREE.Vector3(-.55, 0, 16.8);
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(0, 1.3, 2), camLookT = new THREE.Vector3();
+let camModo = 'menu', keeperX0 = 0;
+
+function resetEscena() {
+  ev = null; bola.libre = false; bola.mesh.position.copy(P0); bola.mesh.rotation.set(0, 0, 0); bola.v.set(0, 0, 0);
+  kicker.pivot.position.copy(KICK_START); kicker.pivot.rotation.set(0, 0, 0); kicker.model.rotation.set(0, 0, 0);
+  keeper.pivot.position.set(0, 0, .25); keeper.pivot.rotation.set(0, 0, 0); keeper.model.rotation.set(0, Math.PI, 0);
+  if (redAtras) { redAtras.geometry.attributes.position.array.set(redAtras.userData.base); redAtras.geometry.attributes.position.needsUpdate = true; }
+  netT = -1; camModo = 'ronda';
+}
+function vestirRonda(pateador) {
+  const kk = KITS[pateador], gk = KITS[1 - pateador];
+  kicker.setKit(kk.shirt, kk.shorts, kk.sock, false, pateador === 0 ? 10 : 9);
+  keeper.setKit(gk.gk, gk.gkShorts, gk.gkShorts, true, 1);
+}
+
+function iniciarPenalti(gol, lado) {
+  const Pt = gol ? new THREE.Vector3(lado * 3.35, 2.2, 0) : new THREE.Vector3(lado * 2.9, 1.7, .35);
+  ev = { T: 0, gol, lado, lanzado: false, llegada: false, P0: P0.clone(), Pt, dur: .42, arco: gol ? .35 : .5, prev: P0.clone(), dive0: false };
+}
+const _v = new THREE.Vector3(), _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3();
+
+function actualizarEvento(dt, t) {
+  const e = ev; e.T += dt; const T = e.T;
+  // ---------- Pateador ----------
+  poseBase(kicker);
+  if (T < 1.0) {
+    const u = T / 1.0; kicker.pivot.position.set(lerp(-.55, -.1, u), 0, lerp(16.8, 11.55, u)); poseCorrer(kicker, T * 11);
+  } else if (T < 1.5) {
+    kicker.pivot.position.set(-.1, 0, 11.55 - (T - 1) * .3); poseGolpeo(kicker, (T - 1) / .5);
+  } else if (e.gol) {
+    const c = T - 1.5, giro = smooth(0, .35, c);
+    kicker.model.rotation.y = Math.PI * giro;
+    if (c < 1.3) { kicker.pivot.position.set(lerp(-.1, -e.lado * 1.6, c / 1.3), 0, 11.4 + c * 1.9); poseCorrer(kicker, c * 12); }
+    else { kicker.pivot.position.set(-e.lado * 1.6, Math.abs(Math.sin((c - 1.3) * 7)) * .35, 13.9); }
+    poseCelebrar(kicker);
+  } else {
+    kicker.pivot.position.set(-.1, 0, 11.3); poseDesolado(kicker, t);
+  }
+  // ---------- Lanzamiento ----------
+  if (!e.lanzado && T >= 1.3) {
+    e.lanzado = true; sonidos.patada(); camModo = 'tiro';
+  }
+  // ---------- Portero ----------
+  poseBase(keeper); poseKeeper(keeper, t);
+  const tD = T - 1.28;
+  if (tD < 0) {
+    keeperX0 = keeper.pivot.position.x;
+  } else {
+    const D = .75, u = clamp(tD / D, 0, 1), eo = easeOut(u), amp = e.gol ? .8 : 1;
+    poseBase(keeper); poseVuelo(keeper, u, amp);
+    keeper.pivot.rotation.z = -e.lado * lerp(0, 1.35, eo) * amp;
+    keeper.pivot.position.x = keeperX0 + e.lado * 1.3 * eo * amp;
+    keeper.pivot.position.y = .8 * Math.sin(Math.PI * u * .92) * amp;
+    if (!e.gol && T > 2.5) {          // el portero se levanta y celebra
+      const s = smooth(2.5, 3.1, T);
+      keeper.pivot.rotation.z *= (1 - s); keeper.pivot.position.y *= (1 - s); keeper.pivot.position.x = lerp(keeper.pivot.position.x, e.lado * 2.2, s);
+      if (s > .9) poseCelebrar(keeper);
+    }
+  }
+  // ---------- Balón ----------
+  if (e.lanzado && !e.llegada) {
+    const u = clamp((T - 1.3) / e.dur, 0, 1);
+    const p = _v.lerpVectors(e.P0, e.Pt, u); p.y += Math.sin(Math.PI * u) * e.arco;
+    if (!e.gol && u > .6) {
+      keeper.model.updateWorldMatrix(true, true);
+      keeper.j.handL.getWorldPosition(_h1); keeper.j.handR.getWorldPosition(_h2);
+      const h = _h1.distanceTo(p) < _h2.distanceTo(p) ? _h1 : _h2;
+      p.lerp(h, smooth(.6, 1, u));
+    }
+    bola.mesh.position.copy(p);
+    rotarBola(_h1.subVectors(p, e.prev).divideScalar(Math.max(dt, .001)), dt); e.prev.copy(p);
+    if (u >= 1) {
+      e.llegada = true;
+      if (e.gol) {
+        bola.v.set((e.Pt.x - e.P0.x) / e.dur * .55, 2.5, (e.Pt.z - e.P0.z) / e.dur * .55);
+        netT = 0; netAmp = .6; netImpact.copy(bola.mesh.position).setZ(Math.max(-1.1, bola.mesh.position.z - 1)); crowd.excite = 3.2; sonidos.gol();
+      } else {
+        bola.v.set(e.lado * rnd(1.5, 3), 3.4, rnd(3.5, 5.5)); sonidos.parada(); crowd.excite = 1.2;
+      }
+      bola.libre = true;
+    }
+  }
+  if (T > 3.1 && camModo !== 'celebra') camModo = 'celebra';
+}
+
+function actualizarCamara(dt, t) {
+  let tp, tl;
+  const lado = ev ? ev.lado : 1;
+  if (camModo === 'menu') {
+    const a = t * .12; tp = _v.set(Math.sin(a) * 26, 8 + Math.sin(t * .2) * 1.5, 8 + Math.cos(a) * 22); tl = camLookT.set(0, 1.5, 4);
+  } else if (camModo === 'ronda') {
+    tp = _v.set(1.15 + Math.sin(t * .4) * .25, 2.1 + Math.sin(t * .5) * .08, 20.3); tl = camLookT.set(0, 1.35, 2);
+  } else if (camModo === 'tiro') {
+    const T = ev ? ev.T : 0;
+    tp = _v.set(lerp(1.1, lado * 4.2, smooth(1.0, 2.0, T)), lerp(2.0, 1.7, smooth(1, 2, T)), lerp(19.6, 7.5, smooth(.9, 2.0, T)));
+    tl = camLookT.copy(bola.mesh.position).lerp(_h2.set(0, 1.2, 0), .35);
+  } else {
+    tp = _v.set(lado * 5.5, 2.0 + Math.sin(t * .6) * .1, 5.5); tl = camLookT.set(0, 1.2, 1.5);
+  }
+  const k = 1 - Math.exp(-dt * (camModo === 'tiro' ? 4 : 2.6));
+  camPos.lerp(tp, k); camLook.lerp(tl, k);
+  camera.position.copy(camPos); camera.lookAt(camLook);
+}
+
+/* ======================================================================
+   AUDIO (síntesis con WebAudio, sin ficheros)
+   ====================================================================== */
+let actx = null, sonido = true, masterG = null, crowdG = null;
+function initAudio() {
+  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    masterG = actx.createGain(); masterG.gain.value = sonido ? .8 : 0; masterG.connect(actx.destination);
+    const buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = .6;
+    crowdG = actx.createGain(); crowdG.gain.value = .05; src.connect(bp); bp.connect(crowdG); crowdG.connect(masterG); src.start();
+    setInterval(() => { if (crowdG && actx.state === 'running') crowdG.gain.setTargetAtTime(.035 + Math.random() * .035, actx.currentTime, .8); }, 1800);
+  } catch (e) { actx = null; }
+}
+function ruido(dur, freq, q, vol, tipo = 'bandpass') {
+  if (!actx) return;
+  const buf = actx.createBuffer(1, Math.max(1, actx.sampleRate * dur), actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = actx.createBufferSource(); s.buffer = buf; const f = actx.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q;
+  const g = actx.createGain(); g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+  s.connect(f); f.connect(g); g.connect(masterG); s.start();
+}
+function tono(f1, f2, dur, vol, tipo = 'sine') {
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = tipo;
+  o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), actx.currentTime + dur);
+  g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+  o.connect(g); g.connect(masterG); o.start(); o.stop(actx.currentTime + dur);
+}
+const sonidos = {
+  patada() { tono(140, 45, .18, .8); ruido(.08, 1800, 1, .35); },
+  gol() { ruido(2.6, 900, .4, .55); setTimeout(() => ruido(1.8, 1400, .5, .3), 200); ruido(.5, 3500, .8, .25, 'highpass'); },
+  parada() { ruido(.15, 700, 1, .5); setTimeout(() => ruido(1.0, 500, .5, .25), 100); tono(220, 160, .5, .15, 'triangle'); },
+  silbato() { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(), l = actx.createOscillator(), lg = actx.createGain(); o.type = 'sine'; o.frequency.value = 3000; l.frequency.value = 38; lg.gain.value = 140; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + .04); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + .6); o.connect(g); g.connect(masterG); o.start(); l.start(); o.stop(actx.currentTime + .65); l.stop(actx.currentTime + .65); },
+  tic() { tono(1200, 1100, .07, .12, 'square'); },
+  enviar() { tono(600, 900, .09, .15, 'triangle'); }
+};
+
+/* ======================================================================
+   POSTPROCESADO (bloom de los focos), calidad, redimensionado
+   ====================================================================== */
+async function initPost() {
+  try {
+    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+      import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .55, .7, .92);
+    composer.addPass(bloomPass); composer.addPass(new OutputPass());
+    usarBloom = calidad === 'alta'; resize();
+  } catch (e) { console.warn('Postproceso no disponible, sigo sin bloom.', e); composer = null; usarBloom = false; }
+}
+function aplicarCalidad() {
+  const alta = calidad === 'alta';
+  renderer.setPixelRatio(alta ? Math.min(devicePixelRatio, 2) : 1);
+  spots.forEach(s => { if (s.castShadow) { const sz = alta ? 2048 : 1024; s.shadow.mapSize.set(sz, sz); if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } } });
+  usarBloom = alta && !!composer;
+  $('#btnCalidad').textContent = 'Calidad: ' + (alta ? 'Alta' : 'Baja');
+  resize();
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w / h < 1 ? 66 : 46; camera.updateProjectionMatrix();
+  if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
+}
+addEventListener('resize', resize);
+
+/* ======================================================================
+   BUCLE PRINCIPAL
+   ====================================================================== */
+const clock = new THREE.Clock(); let tiempo = 0;
+function animar() {
+  requestAnimationFrame(animar);
+  const dt = Math.min(clock.getDelta(), .05); tiempo += dt;
+  if (ev) actualizarEvento(dt, tiempo);
+  else {
+    poseBase(kicker); poseIdle(kicker, tiempo);
+    poseBase(keeper); poseKeeper(keeper, tiempo);
+    keeper.pivot.position.x = Math.sin(tiempo * 1.7) * .22;
+  }
+  fisicaBola(dt); rippleRed(dt); animarPublico(dt, tiempo);
+  vallasTex.forEach(t => { t.offset.x = (t.offset.x + dt * .012) % 1; });
+  actualizarCamara(dt, tiempo);
+  actualizarTemporizador();
+  if (usarBloom && composer) composer.render(dt); else renderer.render(scene, camera);
+}
+
+/* ======================================================================
+   ESTADO DEL JUEGO
+   ====================================================================== */
+/* ======================================================================
+   MOTOR DE PARTIDA (antes era server.js): preguntas, puntuación, tanda, bot.
+   Se ejecuta en el navegador del anfitrión; el rival (bot o persona) es un
+   "jugador" más. No hace falta ningún servidor propio.
+   ====================================================================== */
+const LIMITE_MS = 20000;      // tiempo para responder
+const GRACIA_MS = 1500;       // margen de red
+const PAUSA_RESULTADO_MS = 10500;
+const TIROS_BASE = 5;
+/* ------------------------------------------------------------- Preguntas */
+/* comunes: respuestas obvias (penalizan) · raras: respuestas de nicho (bonifican)
+   temas: pistas de que la respuesta tiene que ver con la pregunta */
+const PREGUNTAS = [
+  { cat: 'Porteros goleadores', q: 'Nombra un portero que haya marcado un gol en un partido oficial… y cuéntanos cómo lo hizo.',
+    comunes: ['higuita', 'chilavert', 'schmeichel', 'neuer', 'casillas', 'courtois', 'oblak'],
+    raras: ['ceni', 'rogerio', 'butt', 'jimmy glass', 'glass', 'allison', 'tim howard', 'howard', 'begovic', 'jorg', 'gol en el 93', 'ultimo minuto'],
+    temas: ['portero', 'gol', 'penalti', 'falta', 'area', 'saque'] },
+  { cat: 'Estadios imposibles', q: 'Menciona un estadio con una peculiaridad extraña: su forma, su ubicación, su suelo, una cantera, una montaña…',
+    comunes: ['bernabeu', 'camp nou', 'wembley', 'maracana', 'old trafford', 'anfield', 'metropolitano', 'san siro'],
+    raras: ['braga', 'pedreira', 'svangaskard', 'feroe', 'faroe', 'gibraltar', 'victoria stadium', 'cantera', 'montana', 'isla', 'acantilado', 'barco'],
+    temas: ['estadio', 'campo', 'grada', 'cesped', 'aforo'] },
+  { cat: 'Fútbol semi-profesional', q: 'Cita a un jugador de ligas inferiores (o ex no-league) que haya hecho algo histórico, insólito o viral.',
+    comunes: ['messi', 'cristiano', 'ronaldo', 'mbappe', 'haaland', 'neymar'],
+    raras: ['vardy', 'jamie vardy', 'fleetwood', 'halifax', 'conference', 'non league', 'cuarta division', 'tercera rfef', 'regional', 'amateur', 'dagenham', 'wrexham'],
+    temas: ['liga', 'division', 'ascenso', 'club', 'gol', 'jugador'] },
+  { cat: 'Reglamento fósil', q: 'Describe una norma antigua del fútbol que hoy parecería absurda.',
+    comunes: ['fuera de juego', 'var', 'tarjeta', 'penalti'],
+    raras: ['gol de oro', 'gol de plata', 'muerte subita', 'pase atras', 'cesion al portero', 'sin cambios', 'sin sustituciones', 'sin numeros', 'sin tarjetas', 'dos manos', 'portero con las manos'],
+    temas: ['regla', 'norma', 'portero', 'arbitro', 'balon', 'cambio'] },
+  { cat: 'Nombres de club', q: 'Nombra un equipo con un nombre, escudo o historia fundacional rarísima.',
+    comunes: ['barcelona', 'real madrid', 'manchester', 'liverpool', 'juventus', 'bayern'],
+    raras: ['queen of the south', 'heart of midlothian', 'hearts', 'accrington', 'forest green', 'notts county', 'sheffield', 'bohemian', 'dulwich', 'stanley', 'wimbledon', 'wrexham', 'rovers'],
+    temas: ['club', 'equipo', 'escudo', 'fundado', 'nombre', 'fundacion'] },
+  { cat: 'Fichajes de locura', q: 'Cita un fichaje o traspaso extraño, absurdo o rocambolesco de la historia del fútbol.',
+    comunes: ['neymar', 'coutinho', 'mbappe', 'joao felix', 'mudryk', 'figo', 'bale', 'ronaldo'],
+    raras: ['tevez', 'mascherano', 'joorabchian', 'kia', 'bosman', 'anelka', 'kaiser', 'fondo', 'tercero', 'agente', 'clausula', 'prestamo'],
+    temas: ['fichaje', 'traspaso', 'club', 'millones', 'agente', 'cesion', 'contrato'] },
+  { cat: 'Récords bizarros', q: 'Nombra un récord curioso del fútbol (el más rápido, el más abultado, el más joven, el más absurdo…).',
+    comunes: ['pele', 'messi', 'cristiano', 'ronaldo', 'maradona'],
+    raras: ['sukur', '11 segundos', '13 segundos', 'archie thompson', 'thompson', '31 0', 'samoa', 'arbroath', '36 0', 'bon accord', 'ceni', 'australia'],
+    temas: ['record', 'gol', 'partido', 'marca', 'segundos', 'minutos'] },
+  { cat: 'Arbitraje legendario', q: 'Cita a un árbitro o un arbitraje célebre por su rareza, su error o su anécdota.',
+    comunes: ['collina', 'mateu', 'iturralde', 'negreira', 'var', 'tarjeta'],
+    raras: ['graham poll', 'poll', 'tres amarillas', 'tres tarjetas', 'mano de dios', 'ali bin nasser', 'nasser', 'ovrebo', 'frisk', 'clattenburg', 'simunic'],
+    temas: ['arbitro', 'tarjeta', 'penalti', 'error', 'partido', 'mundial'] },
+  { cat: 'Vidas paralelas', q: 'Nombra a un futbolista con una profesión, afición o vida muy extraña fuera del campo.',
+    comunes: ['cristiano', 'messi', 'beckham', 'neymar'],
+    raras: ['socrates', 'doctor', 'medico', 'crouch', 'robot', 'kaiser', 'piloto', 'cantante', 'bailarin', 'pescador', 'ajedrez', 'poeta', 'filosofo'],
+    temas: ['jugador', 'futbolista', 'campo', 'retiro', 'vida'] },
+  { cat: 'Partidos suspendidos', q: 'Cuenta una anécdota de un partido interrumpido o suspendido por algo absurdo.',
+    comunes: ['lluvia', 'nieve', 'var', 'tormenta'],
+    raras: ['niebla', 'invasion', 'perro', 'dron', 'drone', 'serbia', 'albania', 'ardilla', 'rata', 'cabra', 'vaca', 'pajaro', 'gaviota', 'fuegos artificiales', 'apagon', 'abeja', 'enjambre'],
+    temas: ['partido', 'suspendido', 'campo', 'arbitro', 'aficion'] },
+  { cat: 'Banquillos excéntricos', q: 'Nombra a un entrenador con métodos inusuales, supersticiones o una filosofía de juego única.',
+    comunes: ['guardiola', 'mourinho', 'ferguson', 'simeone', 'klopp', 'ancelotti'],
+    raras: ['bielsa', 'zeman', 'lobanovski', 'sacchi', 'bilardo', 'menotti', 'clough', 'ranieri', 'rinus michels', 'michels', 'van gaal', 'sven', 'cruyff'],
+    temas: ['entrenador', 'mister', 'tactica', 'banquillo', 'equipo', 'metodo'] },
+  { cat: 'Selecciones minúsculas', q: 'Dame un dato sobre una selección diminuta o poco conocida (o uno de sus futbolistas).',
+    comunes: ['espana', 'brasil', 'argentina', 'francia', 'alemania', 'italia', 'inglaterra'],
+    raras: ['san marino', 'gibraltar', 'liechtenstein', 'andorra', 'feroe', 'butan', 'bhutan', 'tuvalu', 'anguila', 'montserrat', 'guam', 'malta', 'luxemburgo', 'bonaire', 'curazao', 'cabo verde', 'kosovo', 'tahiti', 'nauru'],
+    temas: ['seleccion', 'pais', 'jugador', 'partido', 'fifa'] },
+  { cat: 'Rivalidades y orígenes', q: 'Nombra un derbi, rivalidad o partido con un origen histórico sorprendente.',
+    comunes: ['clasico', 'real madrid', 'barcelona', 'boca', 'river'],
+    raras: ['old firm', 'celtic', 'rangers', 'guerra del futbol', 'honduras', 'el salvador', 'partido de la muerte', 'death match', 'kiev', 'estrella roja', 'dinamo zagreb', 'maksimir', 'spartak', 'madonnina'],
+    temas: ['derbi', 'rivalidad', 'partido', 'historia', 'aficion'] },
+  { cat: 'Mundiales y Eurocopas', q: 'Describe un Mundial o Eurocopa con un episodio extraño, un grupo caótico o un campeón sorprendente.',
+    comunes: ['qatar', '2022', 'rusia', '2018', '7 1', 'maracanazo'],
+    raras: ['dinamarca 1992', 'dinamarca', 'grecia 2004', 'grecia', 'corea del norte', 'gijon', 'desgracia de gijon', 'kuwait', 'jeque', 'roger milla', 'milla', 'berna', 'batalla de berna', '1954', '1982', 'argelia', 'camerun'],
+    temas: ['mundial', 'eurocopa', 'seleccion', 'final', 'grupo', 'copa'] },
+  { cat: 'Apodos legendarios', q: 'Di un apodo futbolero curioso y explica a quién pertenece.',
+    comunes: ['pulga', 'cr7', 'bicho', 'pibe de oro', 'fenomeno', 'el nueve', 'kun'],
+    raras: ['kaiser', 'matador', 'pajarito', 'pantera negra', 'divino', 'buitre', 'tractor', 'pelusa', 'gazza', 'cabezon', 'principe', 'fantasma', 'tanque', 'jardinero', 'abuelo', 'mago', 'zamora'],
+    temas: ['apodo', 'jugador', 'llamaban', 'conocido', 'famoso'] }
+];
+
+/* ---------------------------------------------------- Puntuación de rareza */
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const STOP = new Set(('de la el en y a que un una los las con por para del se fue es era al lo como mas pero sus le ya o ser su si no son han ha ' +
+  'este esta esto estos entre sobre cuando muy sin hasta tambien the of and tiene tenia hizo hay habia donde quien cual cuyo asi aqui alli').split(' '));
+const COMUN_FUT = new Set(('futbol equipo jugador partido balon gol goles liga copa club campeon final portero delantero defensa entrenador mundial ' +
+  'jugo jugaba marco temporada estadio penalti').split(' '));
+const LEX = ['gol', 'balon', 'portero', 'arbitro', 'penalti', 'liga', 'copa', 'champions', 'mundial', 'eurocopa', 'entrenador', 'delantero', 'defensa',
+  'centrocamp', 'estadio', 'fichaje', 'traspaso', 'club', 'seleccion', 'campeon', 'ascenso', 'descenso', 'derbi', 'tarjeta', 'temporada', 'jornada',
+  'semifinal', 'mister', 'cantera', 'grada', 'aficion', 'hinchada', 'bota', 'futbol', 'fuera de juego', 'hat trick', 'cesped', 'tanda', 'liguilla',
+  'division', 'federacion', 'uefa', 'fifa', 'clausula', 'lateral', 'extremo', 'mediocentro', 'libero', 'banquillo', 'vestuario', 'cancha', 'pelota'];
+const HUMOR = ['jaja', 'pollo', 'bocadillo', 'cabra', 'gallina', 'pato', 'meme', 'chiste', 'bigote', 'peluca', 'gato', 'perro', 'pizza', 'bailar',
+  'baile', 'sin querer', 'de rebote', 'con el culo', 'espinillera', 'calzoncillo', 'tortilla', 'siesta', 'paella', 'abuela', 'tio'];
+
+function hay(n, frag) {
+  const h = ' ' + n + ' ';
+  return frag.length <= 4 ? h.includes(' ' + frag + ' ') : (' ' + n).includes(' ' + frag);
+}
+function tokens(n) { return n.split(' ').filter(t => t.length > 2); }
+function legible(n) {
+  const letras = n.replace(/[^a-z]/g, '');
+  if (letras.length < 3) return false;
+  const v = (letras.match(/[aeiou]/g) || []).length / letras.length;
+  if (letras.length >= 6 && (v < 0.2 || v > 0.7)) return false;
+  if (/(.)\1{3,}/.test(letras)) return false;
+  if (n.split(' ').some(t => t.length > 22)) return false;
+  return true;
+}
+
+function puntuar(texto, preg, rival) {
+  const t = String(texto || '').trim().slice(0, 140);
+  const razones = [];
+  if (!t) return { puntos: 0, razones: ['No respondió a tiempo'] };
+  const n = norm(t);
+  if (!n) return { puntos: 0, razones: ['Respuesta vacía'] };
+  let total = 8;
+  const tk = [...new Set(tokens(n))];
+
+  // Palabras poco comunes
+  const raras = tk.filter(w => w.length >= 4 && !STOP.has(w) && !COMUN_FUT.has(w)).length;
+  const sRaras = Math.min(raras * 3, 24); total += sRaras;
+  if (sRaras >= 9) razones.push('Vocabulario nada habitual (+' + sRaras + ')');
+
+  // Nombres propios (mayúsculas que no son la primera palabra)
+  const propios = (t.match(/(?<=\s)[A-ZÁÉÍÓÚÑ][\p{L}'-]{2,}/gu) || []).length;
+  const sProp = Math.min(propios * 5, 20); total += sProp;
+  if (sProp) razones.push('Cita nombres propios concretos (+' + sProp + ')');
+
+  // Cifras / años
+  const nums = (t.match(/\b\d{1,4}\b/g) || []).length;
+  const sNum = Math.min(nums * 3, 9); total += sNum;
+  if (sNum) razones.push('Aporta fechas o cifras (+' + sNum + ')');
+
+  // Longitud / detalle
+  const sLen = Math.round(Math.min(t.length / 60, 1) * 10); total += sLen;
+  if (sLen >= 7) razones.push('Respuesta con detalle (+' + sLen + ')');
+
+  // Respuesta de nicho vs. respuesta obvia
+  const nRaras = preg.raras.filter(f => hay(n, f)).length;
+  const nComunes = preg.comunes.filter(f => hay(n, f)).length;
+  if (nRaras) { const b = Math.min(28 + (nRaras - 1) * 6, 40); total += b; razones.push('¡Dato de culto, muy poco conocido! (+' + b + ')'); }
+  else if (nComunes) { total -= 22; razones.push('Respuesta demasiado obvia (−22)'); }
+
+  // Humor futbolero
+  const relevante = LEX.some(w => n.includes(w)) || preg.temas.some(w => n.includes(w)) || propios > 0 || /\b(18|19|20)\d\d\b/.test(n) || nRaras > 0;
+  if (relevante && HUMOR.some(h => n.includes(h))) { total += 8; razones.push('Toque de humor futbolero (+8)'); }
+
+  // Distancia respecto al rival: la originalidad es relativa
+  if (rival && norm(rival)) {
+    const a = new Set(tk), b = new Set(tokens(norm(rival)));
+    let inter = 0; a.forEach(x => { if (b.has(x)) inter++; });
+    const uni = a.size + b.size - inter || 1;
+    const dist = 1 - inter / uni;
+    const sD = Math.round(dist * 18); total += sD;
+    if (dist > 0.85) razones.push('Nada que ver con la del rival (+' + sD + ')');
+    else if (dist < 0.4) { razones.push('Se parece demasiado a la del rival'); }
+  }
+
+  if (!relevante) { total *= 0.45; razones.push('Sin conexión futbolera clara (×0.45)'); }
+  if (!legible(n)) { total *= 0.15; razones.push('Ilegible o sin sentido (×0.15)'); }
+
+  return { puntos: Math.max(0, Math.min(100, Math.round(total))), razones: razones.slice(0, 4) };
+}
+
+/* ------------------------------------------------------------------ Bot */
+const titulo = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+function respuestaBot(preg) {
+  const usarRara = Math.random() < 0.6 && preg.raras.length;
+  const pool = usarRara ? preg.raras : preg.comunes;
+  const item = titulo(pool[Math.floor(Math.random() * pool.length)]);
+  const plantillas = [
+    () => item + ' en ' + (1950 + Math.floor(Math.random() * 70)) + ', y lo recuerdan solo cuatro locos del barrio',
+    () => item + ', una historia tan rara que parece un chiste de vestuario',
+    () => 'Seguro que fue ' + item + ' (me lo contó mi abuelo en el bar)',
+    () => item
+  ];
+  return plantillas[Math.floor(Math.random() * plantillas.length)]();
+}
+
+/* ----------------------------------------------------- Salas y jugadores */
+const salas = new Map();
+let enCola = null;
+const aleatorio = n => Math.floor(Math.random() * n);
+function codigoNuevo() { let c; do { c = Math.random().toString(36).slice(2, 6).toUpperCase(); } while (salas.has(c)); return c; }
+function barajar(a) { for (let i = a.length - 1; i > 0; i--) { const j = aleatorio(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+class Sala {
+  constructor(codigo) {
+    this.codigo = codigo; this.js = []; this.fase = 'espera'; this.mazo = [];
+    this.ronda = 0; this.goles = [0, 0]; this.tiros = [0, 0]; this.hist = [[], []];
+    this.timer = null; this.timerBot = null; this.revancha = new Set(); this.pregActual = null;
+  }
+  agregar(j) { j.sala = this; j.idx = this.js.length; this.js.push(j); }
+  emitir(o) { this.js.forEach(j => j.enviar(o)); }
+  limpiarTimers() { clearTimeout(this.timer); clearTimeout(this.timerBot); }
+
+  iniciar() {
+    this.limpiarTimers();
+    this.ronda = 0; this.goles = [0, 0]; this.tiros = [0, 0]; this.hist = [[], []]; this.revancha.clear();
+    this.mazo = barajar(PREGUNTAS.map((_, i) => i));
+    this.fase = 'inicio';
+    const nombres = this.js.map(j => j.nombre);
+    this.js.forEach(j => j.enviar({ t: 'inicio', tu: j.idx, nombres, sala: this.codigo }));
+    this.timer = setTimeout(() => this.siguiente(), 3800);
+  }
+
+  siguiente() {
+    if (this.js.length < 2) return;
+    if (!this.mazo.length) this.mazo = barajar(PREGUNTAS.map((_, i) => i));
+    this.pregActual = PREGUNTAS[this.mazo.pop()];
+    this.fase = 'pregunta';
+    this.js.forEach(j => { j.resp = null; });
+    const pateador = this.ronda % 2;
+    this.emitir({ t: 'ronda', n: this.ronda + 1, pateador, pregunta: { cat: this.pregActual.cat, q: this.pregActual.q },
+      limite: LIMITE_MS, goles: this.goles, tiros: this.tiros, hist: this.hist });
+    this.timer = setTimeout(() => this.resolver(), LIMITE_MS + GRACIA_MS);
+    this.js.forEach(j => {
+      if (j.bot) this.timerBot = setTimeout(() => this.recibir(j, respuestaBot(this.pregActual)), 3500 + Math.random() * 9000);
+    });
+  }
+
+  recibir(j, texto) {
+    if (this.fase !== 'pregunta' || j.resp !== null) return;
+    j.resp = String(texto == null ? '' : texto).slice(0, 140);
+    this.js.forEach(o => { if (o !== j) o.enviar({ t: 'rival_resp' }); });
+    if (this.js.every(x => x.resp !== null)) { clearTimeout(this.timer); this.timer = setTimeout(() => this.resolver(), 500); }
+  }
+
+  resolver() {
+    if (this.fase !== 'pregunta') return;
+    this.fase = 'resolviendo'; clearTimeout(this.timer); clearTimeout(this.timerBot);
+    const textos = this.js.map(j => j.resp || '');
+    const sc = [puntuar(textos[0], this.pregActual, textos[1]), puntuar(textos[1], this.pregActual, textos[0])];
+    const k = this.ronda % 2, g = 1 - k;
+    const pk = sc[k].puntos, pg = sc[g].puntos;
+    let gol, empate = false;
+    if (pk === 0 && pg === 0) gol = false;
+    else if (Math.abs(pk - pg) < 2) { empate = true; gol = Math.random() < 0.5; }
+    else gol = pk > pg;
+    const lado = Math.random() < 0.5 ? -1 : 1;
+    this.tiros[k]++; if (gol) this.goles[k]++; this.hist[k].push(gol);
+    this.emitir({ t: 'resultado', pateador: k, respuestas: textos, puntos: [sc[0].puntos, sc[1].puntos],
+      razones: [sc[0].razones, sc[1].razones], gol, lado, empate, goles: this.goles, tiros: this.tiros, hist: this.hist });
+    this.fase = 'pausa';
+    const ganador = this.ganador();
+    this.timer = setTimeout(() => {
+      if (ganador !== -1) {
+        this.fase = 'fin';
+        this.emitir({ t: 'fin', ganador, goles: this.goles, tiros: this.tiros, hist: this.hist });
+      } else { this.ronda++; this.siguiente(); }
+    }, PAUSA_RESULTADO_MS);
+  }
+
+  ganador() {
+    const [a, b] = this.tiros, [ga, gb] = this.goles;
+    if (a <= TIROS_BASE && b <= TIROS_BASE) {
+      if (ga > gb + (TIROS_BASE - b)) return 0;
+      if (gb > ga + (TIROS_BASE - a)) return 1;
+    }
+    if (a === b && a >= TIROS_BASE && ga !== gb) return ga > gb ? 0 : 1;
+    return -1;
+  }
+
+  pedirRevancha(j) {
+    if (this.fase !== 'fin') return;
+    this.revancha.add(j.idx);
+    this.js.forEach(o => { if (o !== j) o.enviar({ t: 'revancha_pide' }); });
+    this.js.forEach(o => { if (o.bot) this.revancha.add(o.idx); });
+    if (this.revancha.size >= this.js.length) this.iniciar();
+  }
+
+  salir(j) {
+    this.limpiarTimers();
+    this.js.forEach(o => { if (o !== j) o.enviar({ t: 'rival_salio' }); });
+    this.fase = 'fin';
+    salas.delete(this.codigo);
+    this.js.forEach(o => { o.sala = null; });
+  }
+}
+
+
+/* ======================================================================
+   TRANSPORTE: bot local · anfitrión WebRTC · invitado WebRTC (PeerJS)
+   ====================================================================== */
+const S = { yo: 0, nombres: ['Jugador 1', 'Jugador 2'], pateador: 0, goles: [0, 0], tiros: [0, 0], hist: [[], []], estado: 'menu', fin: 0, enviada: false, partida: false, terminada: false, sala: '' };
+const PREFIJO = 'mentalpenalty-v1-';
+let modo = 'ninguno', sala = null, jLocal = null, remoto = null, peer = null, conn = null;
+
+function nombre() { const n = $('#inNombre').value.trim().slice(0, 16) || 'Jugador'; localStorage.setItem('mp_nombre', n); return n; }
+function codigoSala() { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+
+function limpiarRed() {
+  const c = conn, p = peer; conn = null; peer = null;
+  if (sala) { sala.limpiarTimers(); sala.fase = 'fin'; }
+  sala = null; jLocal = null; remoto = null; modo = 'ninguno';
+  try { if (c) c.close(); } catch (e) { /* nada */ }
+  try { if (p) p.destroy(); } catch (e) { /* nada */ }
+}
+function volverAlMenuDesdeEspera(msg) {
+  if (msg) aviso(msg, 'mal');
+  limpiarRed(); ocultar('#espera'); mostrar('#menu');
+}
+
+/* Mensajes del jugador local hacia el motor (o hacia el anfitrión si somos invitados) */
+function enviar(o) {
+  if (modo === 'guest') { if (conn && conn.open) conn.send(o); return; }
+  if (!sala || !jLocal) return;
+  if (o.t === 'resp') sala.recibir(jLocal, o.texto);
+  else if (o.t === 'revancha') sala.pedirRevancha(jLocal);
+}
+function nuevoLocal() {
+  return { nombre: nombre(), bot: false, resp: null, enviar(o) { const c = JSON.parse(JSON.stringify(o)); setTimeout(() => manejar(c), 0); } };
+}
+
+/* ---- Contra el bot (100 % local, funciona sin Internet) ---- */
+function iniciarBot() {
+  limpiarRed(); modo = 'bot';
+  sala = new Sala('BOT'); jLocal = nuevoLocal(); sala.agregar(jLocal);
+  sala.agregar({ nombre: 'Míster Bot', bot: true, resp: null, enviar() {} });
+  sala.iniciar();
+}
+
+/* ---- Cargar PeerJS solo cuando se necesita (el modo bot no lo usa) ---- */
+function cargarPeer() {
+  return new Promise((ok, ko) => {
+    if (window.Peer) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = () => (window.Peer ? ok() : ko(new Error('peerjs')));
+    s.onerror = () => ko(new Error('carga'));
+    document.head.appendChild(s);
+  });
+}
+function pantallaEspera(msg, codigo) {
+  ocultar('#menu'); mostrar('#espera'); $('#esperaMsg').textContent = msg;
+  if (codigo) { $('#esperaCodigo').textContent = codigo; mostrar('#esperaCodigo'); } else ocultar('#esperaCodigo');
+}
+
+/* ---- Anfitrión: crea la sala y ejecuta el motor ---- */
+async function crearHost() {
+  limpiarRed(); pantallaEspera('Creando sala…');
+  try { await cargarPeer(); } catch (e) { return volverAlMenuDesdeEspera('No se pudo cargar el servicio de conexión online (PeerJS). Comprueba tu Internet.'); }
+  const intentar = n => {
+    const codigo = codigoSala();
+    const p = new Peer(PREFIJO + codigo); peer = p; modo = 'host';
+    p.on('open', () => {
+      if (peer !== p) return;
+      sala = new Sala(codigo); jLocal = nuevoLocal(); sala.agregar(jLocal);
+      pantallaEspera('Comparte este código con tu rival y espera…', codigo);
+    });
+    p.on('connection', c => {
+      if (peer !== p || !sala || sala.js.length >= 2 || sala.fase !== 'espera') {
+        c.on('open', () => { c.send({ t: 'error', msg: 'La sala ya está completa' }); setTimeout(() => { try { c.close(); } catch (e) { /* nada */ } }, 400); });
+        return;
+      }
+      c.on('data', m => datosInvitado(c, m));
+      c.on('close', () => { if (remoto && remoto.conn === c && sala) { const r = remoto; remoto = null; sala.salir(r); } });
+    });
+    p.on('disconnected', () => { try { p.reconnect(); } catch (e) { /* nada */ } });
+    p.on('error', e => {
+      if (peer !== p) return;
+      if (e.type === 'unavailable-id' && n < 4) { peer = null; try { p.destroy(); } catch (x) { /* nada */ } intentar(n + 1); }
+      else volverAlMenuDesdeEspera('Error de conexión (' + e.type + '). Inténtalo de nuevo.');
+    });
+  };
+  intentar(0);
+}
+function datosInvitado(c, m) {
+  if (!m || typeof m.t !== 'string' || !sala) return;
+  if (m.t === 'unir') {
+    if (remoto || sala.js.length >= 2 || sala.fase !== 'espera') return;
+    const nom = String(m.nombre || 'Jugador').replace(/[<>&"]/g, '').trim().slice(0, 16) || 'Jugador';
+    remoto = { nombre: nom, bot: false, resp: null, conn: c, enviar(o) { if (c.open) c.send(o); } };
+    sala.agregar(remoto); sala.iniciar(); return;
+  }
+  if (!remoto || remoto.conn !== c) return;
+  if (m.t === 'resp') sala.recibir(remoto, m.texto);
+  else if (m.t === 'revancha') sala.pedirRevancha(remoto);
+}
+
+/* ---- Invitado: se conecta al código del anfitrión ---- */
+async function unirInvitado(codigo) {
+  limpiarRed(); pantallaEspera('Conectando con la sala ' + codigo + '…');
+  try { await cargarPeer(); } catch (e) { return volverAlMenuDesdeEspera('No se pudo cargar el servicio de conexión online (PeerJS). Comprueba tu Internet.'); }
+  const p = new Peer(); peer = p; modo = 'guest';
+  let conectado = false;
+  const t = setTimeout(() => { if (peer === p && !conectado) volverAlMenuDesdeEspera('No se pudo conectar con esa sala. Revisa el código.'); }, 15000);
+  p.on('open', () => {
+    if (peer !== p) return;
+    const c = p.connect(PREFIJO + codigo, { reliable: true, serialization: 'json' }); conn = c;
+    c.on('open', () => { if (conn !== c) return; conectado = true; clearTimeout(t); c.send({ t: 'unir', nombre: nombre() }); });
+    c.on('data', m => { if (conn !== c) return; try { manejar(m); } catch (e) { console.error(e); } });
+    c.on('close', () => {
+      if (conn !== c) return;
+      if (S.partida && !S.terminada) manejar({ t: 'rival_salio' });
+      else if (!S.partida) volverAlMenuDesdeEspera('El anfitrión cerró la sala.');
+    });
+    c.on('error', () => { if (conn === c) { clearTimeout(t); volverAlMenuDesdeEspera('Error de conexión con el anfitrión.'); } });
+  });
+  p.on('error', e => {
+    if (peer !== p) return; clearTimeout(t);
+    volverAlMenuDesdeEspera(e.type === 'peer-unavailable' ? 'No existe esa sala. Revisa el código.' : 'Error de conexión (' + e.type + ').');
+  });
+}
+
+function lanzar(msg) {
+  initAudio();
+  if (msg.t === 'bot') iniciarBot();
+  else if (msg.t === 'crear') crearHost();
+  else if (msg.t === 'unir') unirInvitado(String(msg.codigo).toUpperCase().trim());
+}
+
+function manejar(m) {
+  switch (m.t) {
+    case 'espera':
+      ocultar('#menu'); mostrar('#espera'); $('#esperaMsg').textContent = m.msg || '';
+      if (m.codigo) { $('#esperaCodigo').textContent = m.codigo; mostrar('#esperaCodigo'); } else ocultar('#esperaCodigo');
+      break;
+    case 'error': if (!S.partida) volverAlMenuDesdeEspera(m.msg || 'Error'); else aviso(m.msg || 'Error', 'mal'); break;
+    case 'inicio':
+      Object.assign(S, { yo: m.tu, nombres: m.nombres, goles: [0, 0], tiros: [0, 0], hist: [[], []], partida: true, terminada: false, estado: 'inicio', sala: m.sala });
+      ocultar('#menu'); ocultar('#espera'); ocultar('#fin'); ocultar('#panelPregunta'); ocultar('#panelRes'); ocultar('#rol'); mostrar('#hud');
+      $('#n0').textContent = m.nombres[0] + (m.tu === 0 ? ' (tú)' : ''); $('#n1').textContent = m.nombres[1] + (m.tu === 1 ? ' (tú)' : '');
+      pintarMarcador(); resetEscena(); camModo = 'ronda'; vestirRonda(0);
+      sonidos.silbato(); aviso('¡Comienza la tanda de penaltis!', 'bien'); $('#ronda').textContent = 'PREPARADOS…';
+      break;
+    case 'ronda': iniciarRonda(m); break;
+    case 'rival_resp': if (S.estado === 'pregunta') $('#qEstado').textContent = S.enviada ? 'Tu rival ya respondió. Esperando…' : '✔ Tu rival ya ha respondido. ¡Date prisa!'; break;
+    case 'resultado': mostrarResultado(m); break;
+    case 'fin': mostrarFin(m); break;
+    case 'rival_salio':
+      S.terminada = true; S.estado = 'fin';
+      ocultar('#panelPregunta'); ocultar('#panelRes');
+      $('#finTitulo').textContent = '🏆 ¡Victoria por abandono!'; $('#finSub').textContent = 'Tu rival se ha marchado del estadio.';
+      $('#finMarcador').textContent = S.goles[0] + ' - ' + S.goles[1]; $('#bRevancha').classList.add('oculto'); $('#finEstado').textContent = '';
+      mostrar('#fin'); break;
+    case 'revancha_pide': $('#finEstado').textContent = '🔁 Tu rival quiere la revancha…'; break;
+  }
+}
+
+function iniciarRonda(m) {
+  S.estado = 'pregunta'; S.pateador = m.pateador; S.goles = m.goles.slice(); S.tiros = m.tiros.slice(); S.hist = m.hist.map(a => a.slice()); S.enviada = false;
+  S.fin = performance.now() + m.limite;
+  ocultar('#panelRes'); $('#panelRes').classList.remove('mini'); ocultar('#fin');
+  resetEscena(); vestirRonda(m.pateador);
+  pintarMarcador();
+  $('#ronda').textContent = 'RONDA ' + m.n + ' · TURNO DE ' + S.nombres[m.pateador].toUpperCase();
+  const soyK = S.yo === m.pateador, rol = $('#rol');
+  rol.className = soyK ? 'k' : 'g'; mostrar('#rol');
+  rol.textContent = soyK ? '⚽ PATEAS TÚ · supera en rareza al portero' : '🧤 PARAS TÚ · supera en rareza al pateador';
+  $('#qCat').textContent = m.pregunta.cat; $('#qTexto').textContent = m.pregunta.q;
+  const inp = $('#qInput'); inp.value = ''; inp.disabled = false; $('#qEnviar').disabled = false;
+  $('#qEstado').textContent = 'Escribe la respuesta más rara, original o ingeniosa que se te ocurra.';
+  $('#qTimer').classList.remove('urge'); mostrar('#panelPregunta');
+  sonidos.silbato(); setTimeout(() => { if (S.estado === 'pregunta') inp.focus(); }, 150);
+}
+
+function enviarRespuesta(auto = false) {
+  if (S.estado !== 'pregunta' || S.enviada) return;
+  S.enviada = true;
+  enviar({ t: 'resp', texto: $('#qInput').value });
+  $('#qInput').disabled = true; $('#qEnviar').disabled = true;
+  $('#qEstado').textContent = auto ? '⏱ Tiempo agotado: se envió lo que tenías escrito.' : '✔ Respuesta enviada en secreto. Esperando al rival…';
+  if (!auto) sonidos.enviar();
+}
+
+function actualizarTemporizador() {
+  if (S.estado !== 'pregunta') return;
+  const rem = Math.max(0, (S.fin - performance.now()) / 1000);
+  const n = Math.ceil(rem);
+  const t = $('#qTimer');
+  if (t.textContent !== String(n)) { t.textContent = n; if (n <= 5 && n > 0) sonidos.tic(); }
+  t.classList.toggle('urge', n <= 5);
+  $('#qBarra').style.width = (rem / 20 * 100) + '%';
+  if (rem < .5 && !S.enviada) enviarRespuesta(true);
+}
+
+function pintarMarcador() {
+  $('#g0').textContent = S.goles[0]; $('#g1').textContent = S.goles[1];
+  for (let p = 0; p < 2; p++) {
+    const cont = $('#p' + p); cont.innerHTML = '';
+    const n = Math.max(5, S.hist[p].length);
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div'); d.className = 'pt';
+      if (i < S.hist[p].length) d.classList.add(S.hist[p][i] ? 'gol' : 'fallo');
+      cont.appendChild(d);
+    }
+  }
+}
+
+function mostrarResultado(m) {
+  S.estado = 'resultado'; ocultar('#panelPregunta'); ocultar('#rol');
+  const k = m.pateador, g = 1 - k, ganaTurno = m.gol ? k : g;
+  const tit = $('#resTitulo'); tit.textContent = m.gol ? '⚽ ¡GOLAZO!' : '🧤 ¡PARADÓN!'; tit.className = m.gol ? 'gol' : 'par';
+  let sub;
+  if (m.puntos[0] === 0 && m.puntos[1] === 0) sub = 'Nadie dio una respuesta válida: el portero se queda con el balón.';
+  else sub = (m.empate ? 'Empate técnico: decidió el VAR del destino. ' : '') + S.nombres[ganaTurno] + ' ganó la originalidad (' + m.puntos[ganaTurno] + ' vs ' + m.puntos[1 - ganaTurno] + ').';
+  $('#resSub').textContent = sub;
+  for (let i = 0; i < 2; i++) {
+    const c = $('#rc' + i); c.innerHTML = '';
+    c.classList.toggle('gana', i === ganaTurno && !(m.puntos[0] === 0 && m.puntos[1] === 0));
+    const h = document.createElement('h4'); h.textContent = S.nombres[i]; c.appendChild(h);
+    const rt = document.createElement('div'); rt.className = 'rt'; rt.textContent = i === k ? '⚽ Pateador' : '🧤 Portero'; c.appendChild(rt);
+    const p = document.createElement('p'); p.textContent = m.respuestas[i] ? '“' + m.respuestas[i] + '”' : '(sin respuesta)'; c.appendChild(p);
+    const sn = document.createElement('div'); sn.className = 'snum'; sn.textContent = m.puntos[i] + ' pts'; c.appendChild(sn);
+    const sb = document.createElement('div'); sb.className = 'sbar'; const bi = document.createElement('i'); sb.appendChild(bi); c.appendChild(sb);
+    setTimeout(() => { bi.style.width = m.puntos[i] + '%'; }, 80);
+    const ul = document.createElement('ul'); (m.razones[i] || []).forEach(r => { const li = document.createElement('li'); li.textContent = '• ' + r; ul.appendChild(li); }); c.appendChild(ul);
+  }
+  const pr = $('#panelRes'); pr.classList.remove('mini'); mostrar('#panelRes');
+  setTimeout(() => { pr.classList.add('mini'); iniciarPenalti(m.gol, m.lado); }, 3200);
+  setTimeout(() => {
+    S.goles = m.goles.slice(); S.tiros = m.tiros.slice(); S.hist = m.hist.map(a => a.slice()); pintarMarcador();
+    aviso(m.gol ? '¡Gol de ' + S.nombres[k] + '!' : '¡Parada de ' + S.nombres[g] + '!', m.gol ? 'bien' : 'mal');
+  }, 5200);
+}
+
+function mostrarFin(m) {
+  S.terminada = true; S.estado = 'fin'; S.goles = m.goles.slice(); S.hist = m.hist.map(a => a.slice()); pintarMarcador();
+  ocultar('#panelRes'); ocultar('#panelPregunta'); ocultar('#rol');
+  const gane = m.ganador === S.yo;
+  $('#finTitulo').textContent = gane ? '🏆 ¡HAS GANADO LA TANDA!' : '😔 Has perdido la tanda';
+  $('#finSub').textContent = gane ? 'Tu mente es más rara que la de tu rival. ¡Eso es talento!' : S.nombres[m.ganador] + ' tuvo respuestas más originales. ¡Revancha!';
+  $('#finMarcador').textContent = m.goles[0] + ' - ' + m.goles[1];
+  $('#bRevancha').classList.remove('oculto'); $('#bRevancha').disabled = false; $('#finEstado').textContent = '';
+  mostrar('#fin'); sonidos.silbato(); if (gane) { crowd.excite = 4; sonidos.gol(); }
+}
+
+/* ---------- UI auxiliar ---------- */
+function mostrar(s) { $(s).classList.remove('oculto'); }
+function ocultar(s) { $(s).classList.add('oculto'); }
+function aviso(txt, tipo = '') {
+  const d = document.createElement('div'); d.className = 'toast ' + tipo; d.textContent = txt; $('#toasts').appendChild(d);
+  setTimeout(() => { d.remove(); }, 3600);
+}
+function mostrarMenu() {
+  S.partida = false; S.estado = 'menu'; S.terminada = true;
+  ['#hud', '#espera', '#fin'].forEach(ocultar); ocultar('#panelPregunta'); ocultar('#panelRes'); mostrar('#menu');
+  resetEscena(); camModo = 'menu'; vestirRonda(0);
+}
+
+$('#bCrear').onclick = () => lanzar({ t: 'crear' });
+$('#bUnir').onclick = () => { const c = $('#inCodigo').value.trim(); if (c.length < 4) return aviso('Escribe el código de 4 letras', 'mal'); lanzar({ t: 'unir', codigo: c }); };
+$('#bBot').onclick = () => lanzar({ t: 'bot' });
+$('#bCancelar').onclick = () => volverAlMenuDesdeEspera();
+$('#bMenu').onclick = () => { limpiarRed(); mostrarMenu(); };
+$('#bRevancha').onclick = () => { enviar({ t: 'revancha' }); $('#bRevancha').disabled = true; $('#finEstado').textContent = 'Esperando a que tu rival acepte la revancha…'; };
+$('#qEnviar').onclick = () => enviarRespuesta(false);
+$('#qInput').addEventListener('keydown', e => { if (e.key === 'Enter') enviarRespuesta(false); e.stopPropagation(); });
+$('#inNombre').value = localStorage.getItem('mp_nombre') || '';
+$('#btnSonido').onclick = () => { initAudio(); sonido = !sonido; if (masterG) masterG.gain.value = sonido ? .8 : 0; $('#btnSonido').textContent = sonido ? '🔊' : '🔇'; };
+$('#btnCalidad').onclick = () => { calidad = calidad === 'alta' ? 'baja' : 'alta'; localStorage.setItem('mp_calidad', calidad); aplicarCalidad(); };
+
+/* ======================================================================
+   ARRANQUE
+   ====================================================================== */
+crearCesped(); crearHierba(); crearPorteria(); crearPublicidad(); crearGradas(); crearFocos(); crearCielo(); crearBalon();
+vestirRonda(0); resetEscena(); camModo = 'menu';
+camPos.set(20, 8, 24); camera.position.copy(camPos);
+aplicarCalidad();
+mostrarMenu();
+animar();
+initPost().then(() => aplicarCalidad());
+setTimeout(() => { const c = $('#cargando'); c.style.opacity = 0; setTimeout(() => c.remove(), 700); }, 600);
+</script>
+</body>
+</html>

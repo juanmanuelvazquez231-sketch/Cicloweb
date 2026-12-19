@@ -1,0 +1,241 @@
+#!/usr/bin/env node
+// Zombie Survival Wave Game - Single Player
+// A wave-based zombie survival game for the arcade portal
+
+const JUEGO = {
+  id: "zombie-supervivencia",
+  titulo: "Zombie Survival",
+  descripcion: "Sobrevive a oleadas de zombies y gana dinero por cada uno que elimines.",
+  categoria: "Shooter",
+  rutaHtml: "games/zombie-supervivencia/index.html",
+  estado: "disponible",
+  color: "#ff4d8d",
+  destacable: "Oleadas infinitas con sistema de dinero y mejoras",
+  jugadores: 1
+};
+
+// Configuración del juego
+const CONFIG = {
+  // Parámetros de spawn
+  spawnRateInicial: 2000, // ms entre zombies en la oleada 1
+  spawnRateMin: 500, // ms mínimo entre spawns
+  reduccionSpawn: 50, // ms menos por oleada
+  
+  // Zombie properties
+  zombieSpeed: 80, // píxeles por segundo
+  zombieHealth: 30, // vida por zombie
+  zombieValue: 50, // dinero por zombie eliminado
+  
+  // Player properties
+  playerHealth: 100,
+  playerSpeed: 150,
+  playerMoney: 0,
+  playerMoneyPerKill: 50,
+  
+  // UI
+  moneyDisplay: document.getElementById('money'),
+  healthDisplay: document.getElementById('health'),
+  waveDisplay: document.getElementById('wave'),
+  
+  // Sonido
+  sfx: {
+    shoot: null,
+    zombieDie: null,
+    playerHit: null
+  }
+};
+
+// Zombie class
+class Zombie {
+  constructor(x, y, oleada) {
+    this.x = x;
+    this.y = y;
+    this.width = 40;
+    this.height = 60;
+    this.health = CONFIG.zombieHealth;
+    this.speed = CONFIG.zombieSpeed;
+    this.moneyValue = CONFIG.zombieValue;
+    this.element = null;
+    this.oleada = oleada;
+    this.textura = this.generarTextura();
+  }
+  
+  generarTextura() {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.width;
+    canvas.height = this.height;
+    const ctx = canvas.getContext('2d');
+    
+    // Dibujar zombie verde sucio
+    ctx.fillStyle = '#4a4a4a';
+    ctx.fillRect(0, 0, this.width, this.height);
+    
+    // Ojos
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(12, 18, 5, 0, Math.PI * 2);
+    ctx.arc(28, 18, 5, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Boca
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(8, 35, 24, 8);
+    
+    return canvas;
+  }
+  
+  actualizar(dt) {
+    // Mover hacia el jugador (centro de la pantalla)
+    const dx = CONFIG.playerX - this.x;
+    const dy = CONFIG.playerY - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist > 1) {
+      this.x += (dx / dist) * this.speed * dt;
+      this.y += (dy / dist) * this.speed * dt;
+    }
+    
+    // Actualizar posición en pantalla
+    if (this.element) {
+      this.element.style.left = this.x - this.width / 2 + 'px';
+      this.element.style.top = this.y - this.height / 2 + 'px';
+    }
+    
+    // Detectar colisión con jugador
+    const px = CONFIG.playerX;
+    const py = CONFIG.playerY;
+    const distance = Math.sqrt((this.x - px) ** 2 + (this.y - py) ** 2);
+    
+    if (distance < 50 && !CONFIG.invulnerable) {
+      CONFIG.playerHealth -= 10;
+      CONFIG.healthDisplay.textContent = CONFIG.playerHealth;
+      CONFIG.invulnerable = true;
+      setTimeout(() => CONFIG.invulnerable = false, 1000);
+      this.eliminar();
+    }
+  }
+  
+  eliminar() {
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+    // Añadir dinero cuando muere
+    CONFIG.playerMoney += this.moneyValue;
+    CONFIG.moneyDisplay.textContent = CONFIG.playerMoney;
+  }
+}
+
+// Player class
+class Player {
+  constructor() {
+    this.x = CONFIG.canvasWidth / 2;
+    this.y = CONFIG.canvasHeight / 2;
+    this.width = 40;
+    this.height = 40;
+    this.health = CONFIG.playerHealth;
+    this.speed = CONFIG.playerSpeed;
+    this.money = CONFIG.playerMoney;
+    this.invulnerable = false;
+    this.frame = 0;
+  }
+  
+  actualizar(dt, teclas) {
+    // Movimiento
+    if (teclas['ArrowUp'] || teclas['W']) this.y -= this.speed * dt;
+    if (teclas['ArrowDown'] || teclas['S']) this.y += this.speed * dt;
+    if (teclas['ArrowLeft'] || teclas['A']) this.x -= this.speed * dt;
+    if (teclas['ArrowRight'] || teclas['D']) this.x += this.speed * dt;
+    
+    // Mantener jugador en pantalla
+    this.x = Math.max(this.width / 2, Math.min(CONFIG.canvasWidth - this.width / 2, this.x));
+    this.y = Math.max(this.height / 2, Math.min(CONFIG.canvasHeight - this.height / 2, this.y));
+    
+    // Actualizar posición en pantalla
+    if (CONFIG.playerElement) {
+      CONFIG.playerElement.style.left = this.x - this.width / 2 + 'px';
+      CONFIG.playerElement.style.top = this.y - this.height / 2 + 'px';
+    }
+  }
+}
+
+// Game loop
+function bucleJuego(dt) {
+  // Actualizar zombies
+  zombies.forEach(zombie => {
+    zombie.actualizar(dt);
+  });
+  
+  // Spawnear zombies si es necesario
+  if (debeSpawnear()) {
+    spawnearZombie();
+  }
+  
+  // Actualizar jugador
+  player.actualizar(dt, teclas);
+  
+  // Dibujar
+  ctx.clearRect(0, 0, CONFIG.canvasWidth, CONFIG.canvasHeight);
+  
+  // Dibujar zombies
+  zombies.forEach(zombie => {
+    if (zombie.element) {
+      ctx.drawImage(zombie.element, zombie.x - zombie.width / 2, zombie.y - zombie.height / 2);
+    }
+  });
+  
+  // Dibujar jugador
+  if (CONFIG.playerElement) {
+    ctx.drawImage(CONFIG.playerElement, CONFIG.playerX - CONFIG.playerWidth / 2, CONFIG.playerY - CONFIG.playerHeight / 2);
+  }
+  
+  // UI
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '20px DM Sans';
+  ctx.fillText('Dinero: $' + CONFIG.playerMoney, 20, 40);
+  ctx.fillText('Vida: ' + CONFIG.playerHealth, 20, 70);
+  ctx.fillText('Oleada: ' + oleadaActual, 20, 100);
+}
+
+// Inicializar cuándo se carga el juego
+document.addEventListener('DOMContentLoaded', function() {
+  // Configurar canvas
+  CONFIG.canvas = document.getElementById('gameCanvas');
+  CONFIG.canvasWidth = CONFIG.canvas.width;
+  CONFIG.canvasHeight = CONFIG.canvas.height;
+  CONFIG.ctx = CONFIG.canvas.getContext('2d');
+  
+  // Configurar jugador
+  CONFIG.playerElement = document.createElement('img');
+  CONFIG.playerElement.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Cpath fill=\'%23ff4d8d\' d=\'M20 2l8 16 4-10-6-5-6 5-10 4 16-8z\'/%3E%3C/svg%3E';
+  CONFIG.playerWidth = 40;
+  CONFIG.playerHeight = 40;
+  CONFIG.playerX = CONFIG.canvasWidth / 2;
+  CONFIG.playerY = CONFIG.canvasHeight / 2;
+  
+  // Configurar zombies array
+  zombies = [];
+  oleadaActual = 1;
+  CONFIG.invulnerable = false;
+  
+  // Configurar dinero
+  CONFIG.playerMoney = 0;
+  CONFIG.moneyDisplay.textContent = CONFIG.playerMoney;
+  CONFIG.healthDisplay.textContent = CONFIG.playerHealth;
+  
+  // Eventos de teclado
+  document.addEventListener('keydown', function(e) {
+    teclas[e.code] = true;
+  });
+  document.addEventListener('keyup', function(e) {
+    teclas[e.code] = false;
+  });
+  
+  // Evento de disparo
+  document.addEventListener('click', disparar);
+  
+  // Empezar primera oleada
+  setTimeout(function() {
+    oleadaActual = 1;
+    spawnearOleada(oleadaActual);
+  }, 1000);
+});
